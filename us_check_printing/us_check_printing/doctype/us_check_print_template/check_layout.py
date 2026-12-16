@@ -37,10 +37,10 @@ STUB_TABLE = """<div style="position:absolute; top:{top}cm; width:100%;">
 			{{% for row in doc.references %}}
 			<tr>
 				<td>{{{{ row.reference_name or "" }}}}</td>
-				<td>{{{{ frappe.db.get_value(row.reference_doctype, row.reference_name, "posting_date") or "" }}}}</td>
+				<td>{{{{ frappe.utils.formatdate(frappe.db.get_value(row.reference_doctype, row.reference_name, "posting_date")) or "" }}}}</td>
 				<td>{{{{ row.reference_doctype or "" }}}}</td>
-				<td style="text-align:right;">{{{{ row.allocated_amount or "" }}}}</td>
-				<td style="text-align:right;">{{{{ row.allocated_amount or "" }}}}</td>
+				<td style="text-align:right;">{{{{ row.get_formatted("allocated_amount", doc) }}}}</td>
+				<td style="text-align:right;">{{{{ row.get_formatted("allocated_amount", doc) }}}}</td>
 			</tr>
 			{{% endfor %}}
 			<tr>
@@ -57,8 +57,8 @@ STUB_TABLE = """<div style="position:absolute; top:{top}cm; width:100%;">
 				<td>{{{{ doc.reference_no or "" }}}}</td>
 				<td>{{{{ frappe.utils.formatdate(doc.posting_date) or "" }}}}</td>
 				<td style="text-align:center;"><b>Totals →</b></td>
-				<td style="text-align:right;">{{{{ doc.total_allocated_amount or "" }}}}</td>
-				<td style="text-align:right;">{{{{ doc.paid_amount or "" }}}}</td>
+				<td style="text-align:right;">{{{{ doc.get_formatted("total_allocated_amount") }}}}</td>
+				<td style="text-align:right;">{{{{ doc.get_formatted("paid_amount") }}}}</td>
 			</tr>
 		</tbody>
 	</table>
