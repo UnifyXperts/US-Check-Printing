@@ -6,9 +6,7 @@ frappe.provide("us_check_printing.us_check_print");
 frappe.ui.form.on("US Check Print Template", {
 	refresh: function (frm) {
 		if (!frm.doc.__islocal) {
-
 			frm.add_custom_button(
-                
 				frm.doc.has_print_format ? __("Update Print Format") : __("Create Print Format"),
 				function () {
 					us_check_printing.us_check_print.view_check_print(frm);

@@ -86,7 +86,7 @@ html, body {{
 <!-- TABLE 1(SUMMARY) -->
 <div style="position:absolute; top:{table_1_distance_from_top_edge}cm; width:100%;">
 	<table style="width:100%; border-collapse: collapse; font-size:11px;">
-		
+
 		<!-- HEADER -->
 		<thead>
 			<tr>
@@ -166,7 +166,7 @@ html, body {{
 			position: absolute; min-width: 4cm;">
 			{{{{doc.get_formatted("base_paid_amount") or doc.get_formatted("base_received_amount")}}}}
 		</span>
-		
+
 	</div>
 </div>
 <!-- TABLE 2 (SUMMARY) -->
@@ -247,7 +247,7 @@ html, body {{
 		check_ref_dist_from_top_edge=doc.check_ref_dist_from_top_edge,
 		check_ref_dist_from_left_edge=doc.check_ref_dist_from_left_edge,
 		table_1_distance_from_top_edge=doc.table_1_distance_from_top_edge,
-		table_2_distance_from_top_edge=doc.table_2_distance_from_top_edge
+		table_2_distance_from_top_edge=doc.table_2_distance_from_top_edge,
 	)
 
 	cheque_print.save(ignore_permissions=True)

@@ -17,7 +17,7 @@ add_to_apps_screen = [
 		"logo": "/assets/us_check_printing/images/logo_us_check_printing.png",
 		"title": "US Check Printing",
 		"route": "/app/us-check-print-template",
-		"has_permission": "us_check_printing.api.permission.has_app_permission"
+		"has_permission": "us_check_printing.api.permission.has_app_permission",
 	}
 ]
 
@@ -249,4 +249,3 @@ add_to_apps_screen = [
 # ------------
 # List of apps whose translatable strings should be excluded from this app's translations.
 # ignore_translatable_strings_from = []
-
