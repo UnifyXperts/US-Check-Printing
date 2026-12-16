@@ -35,7 +35,7 @@ frappe.ui.form.on("US Check Print Template", {
 					<span style="top: ${frm.doc.payer_name_from_top_edge}cm;
 						left: ${frm.doc.payer_name_from_left_edge}cm;
 						position: absolute;">
-						Payer Name
+						Payee Name
 					</span>
 
 					<span style="top: ${frm.doc.amt_in_words_from_top_edge}cm;
