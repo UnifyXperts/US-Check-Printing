@@ -4,6 +4,7 @@
 import frappe
 from frappe.tests import IntegrationTestCase
 
+from us_check_printing.api.permission import has_app_permission
 from us_check_printing.us_check_printing.doctype.us_check_print_template.us_check_print_template import (
 	create_or_update_cheque_print_format,
 )
@@ -89,3 +90,61 @@ class IntegrationTestUSCheckPrintTemplate(IntegrationTestCase):
 
 		# confirm nothing was created by the blocked call
 		self.assertFalse(frappe.db.exists("Print Format", template.name))
+
+	def test_accepts_only_post(self):
+		self.assertEqual(
+			frappe.allowed_http_methods_for_whitelisted_func[create_or_update_cheque_print_format], ("POST",)
+		)
+
+	def test_keeps_a_print_format_of_another_doctype(self):
+		name = "_Test Bank For Cheque Printing Clash"
+		frappe.get_doc(
+			{
+				"doctype": "Print Format",
+				"name": name,
+				"doc_type": "Sales Invoice",
+				"standard": "No",
+				"custom_format": 1,
+				"print_format_type": "Jinja",
+				"html": "<p>Sales Invoice layout</p>",
+			}
+		).insert(ignore_permissions=True)
+		template = self.make_template(name)
+
+		self.assertRaises(frappe.ValidationError, create_or_update_cheque_print_format, template.name)
+		self.assertEqual(frappe.db.get_value("Print Format", name, "html"), "<p>Sales Invoice layout</p>")
+		self.assertEqual(frappe.db.get_value("US Check Print Template", name, "has_print_format"), 0)
+
+	def test_stub_formats_amounts_and_dates(self):
+		template = self.make_template("_Test Bank For Cheque Printing Stub")
+		html = create_or_update_cheque_print_format(template.name).html
+
+		self.assertIn('row.get_formatted("allocated_amount", doc)', html)
+		self.assertIn('doc.get_formatted("total_allocated_amount")', html)
+		self.assertIn('doc.get_formatted("paid_amount")', html)
+		self.assertIn("frappe.utils.formatdate(frappe.db.get_value(row.reference_doctype", html)
+		self.assertNotIn("row.allocated_amount or", html)
+		# The stub prints above and below the check.
+		self.assertEqual(html.count("<b>Check Amount</b>"), 2)
+
+	def test_apps_screen_follows_read_permission(self):
+		self.assertTrue(has_app_permission())
+
+		with self.set_user(self.make_user("test_check_reader@example.com", "Accounts User")):
+			self.assertTrue(has_app_permission())
+
+		with self.set_user(self.make_user("test_no_access@example.com", "Sales User")):
+			self.assertFalse(has_app_permission())
+
+	def make_user(self, email, role):
+		if not frappe.db.exists("User", email):
+			frappe.get_doc(
+				{
+					"doctype": "User",
+					"email": email,
+					"first_name": "Check Test",
+					"send_welcome_email": 0,
+					"roles": [{"role": role}],
+				}
+			).insert(ignore_permissions=True)
+		return email
