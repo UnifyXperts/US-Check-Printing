@@ -41,7 +41,7 @@ class USCheckPrintTemplate(Document):
 	pass
 
 
-@frappe.whitelist()
+@frappe.whitelist(methods=["POST"])
 def create_or_update_cheque_print_format(template_name: str):
 	if not frappe.has_permission("US Check Print Template", "write", doc=template_name):
 		frappe.throw(
