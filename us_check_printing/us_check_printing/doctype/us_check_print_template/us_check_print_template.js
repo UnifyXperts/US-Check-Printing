@@ -1,15 +1,13 @@
 // Copyright (c) 2026, UnifyXperts and contributors
 // For license information, please see license.txt
 
-frappe.provide("us_check_printing.us_check_print");
-
 frappe.ui.form.on("US Check Print Template", {
 	refresh: function (frm) {
-		if (!frm.doc.__islocal) {
+		if (!frm.is_new()) {
 			frm.add_custom_button(
 				frm.doc.has_print_format ? __("Update Print Format") : __("Create Print Format"),
 				function () {
-					us_check_printing.us_check_print.view_check_print(frm);
+					create_or_update_print_format(frm);
 				}
 			).addClass("btn-primary");
 			$(frm.fields_dict.cheque_print_preview.wrapper).empty();
@@ -66,7 +64,7 @@ frappe.ui.form.on("US Check Print Template", {
 	},
 });
 
-us_check_printing.us_check_print.view_check_print = function (frm) {
+function create_or_update_print_format(frm) {
 	frappe.call({
 		method: "us_check_printing.us_check_printing.doctype.us_check_print_template.us_check_print_template.create_or_update_cheque_print_format",
 		args: {
@@ -74,11 +72,11 @@ us_check_printing.us_check_print.view_check_print = function (frm) {
 		},
 		callback: function (r) {
 			if (!r.exc && !frm.doc.has_print_format) {
-				let doc = frappe.model.sync(r.message);
+				frappe.model.sync(r.message);
 				frappe.set_route("Form", r.message.doctype, r.message.name);
 			} else {
 				frappe.msgprint(__("Print settings updated"));
 			}
 		},
 	});
-};
+}
