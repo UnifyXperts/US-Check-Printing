@@ -49,19 +49,7 @@ def create_or_update_cheque_print_format(template_name: str):
 			frappe.PermissionError,
 		)
 
-	if not frappe.db.exists("Print Format", template_name):
-		cheque_print = frappe.new_doc("Print Format")
-		cheque_print.update(
-			{
-				"doc_type": "Payment Entry",
-				"standard": "No",
-				"custom_format": 1,
-				"print_format_type": "Jinja",
-				"name": template_name,
-			}
-		)
-	else:
-		cheque_print = frappe.get_doc("Print Format", template_name)
+	cheque_print = get_print_format(template_name)
 
 	doc = frappe.get_doc("US Check Print Template", template_name)
 	cheque_print.html = make_print_format_html(doc)
@@ -70,3 +58,32 @@ def create_or_update_cheque_print_format(template_name: str):
 	frappe.db.set_value("US Check Print Template", template_name, "has_print_format", 1)
 
 	return cheque_print
+
+
+def get_print_format(name: str):
+	"""Return the check Print Format of the template, or a new one.
+
+	The Print Format has the template's name. Refuse a Print Format of that name that is not a
+	check of this app, so that the update never overwrites it.
+	"""
+	if not frappe.db.exists("Print Format", name):
+		return frappe.new_doc("Print Format").update(
+			{
+				"name": name,
+				"doc_type": "Payment Entry",
+				"standard": "No",
+				"custom_format": 1,
+				"print_format_type": "Jinja",
+			}
+		)
+
+	print_format = frappe.get_doc("Print Format", name)
+	if print_format.doc_type != "Payment Entry" or print_format.standard == "Yes":
+		frappe.throw(
+			_(
+				"A Print Format named {0} exists already for {1}. Rename that Print Format, or make a new "
+				"template with another Bank Name."
+			).format(frappe.bold(name), frappe.bold(_(print_format.doc_type))),
+			title=_("Print Format Name Taken"),
+		)
+	return print_format
