@@ -26,6 +26,8 @@ class USCheckPrintTemplate(Document):
 		amt_in_words_from_top_edge: DF.Float
 		amt_in_words_line_spacing: DF.Float
 		bank_name: DF.Data
+		check_ref_dist_from_left_edge: DF.Float
+		check_ref_dist_from_top_edge: DF.Float
 		cheque_height: DF.Float
 		cheque_size: DF.Literal["", "Regular", "A4", "Letter"]
 		cheque_width: DF.Float
@@ -36,6 +38,8 @@ class USCheckPrintTemplate(Document):
 		payer_name_from_top_edge: DF.Float
 		scanned_cheque: DF.Attach | None
 		starting_position_from_top_edge: DF.Float
+		table_1_distance_from_top_edge: DF.Float
+		table_2_distance_from_top_edge: DF.Float
 	# end: auto-generated types
 
 	pass
