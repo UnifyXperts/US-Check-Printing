@@ -24,7 +24,7 @@ def us_check_amount_in_figures(doc, show_currency_symbol: bool = True, protect: 
 	"""Return the check amount in figures, with asterisks before it when protect is set."""
 	number = fmt_money(doc.base_paid_amount or doc.base_received_amount, precision=2)
 	symbol = ""
-	if show_currency_symbol:
+	if show_currency_symbol and doc.company:
 		currency = frappe.get_cached_value("Company", doc.company, "default_currency")
 		symbol = escape_html(frappe.get_cached_value("Currency", currency, "symbol") or "")
 
@@ -44,7 +44,8 @@ def us_check_payee_address(doc) -> str:
 			as_dict=True,
 		)
 		lines += [address.address_line1, address.address_line2, get_city_line(address)]
-		if address.country and address.country != frappe.get_cached_value("Company", doc.company, "country"):
+		company_country = doc.company and frappe.get_cached_value("Company", doc.company, "country")
+		if address.country and address.country != company_country:
 			lines.append(address.country)
 	return "<br>".join(escape_html(line) for line in lines if line)
 
