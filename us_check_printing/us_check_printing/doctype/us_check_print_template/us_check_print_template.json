@@ -416,7 +416,7 @@
    "fieldname": "payee_address_from_top_edge",
    "fieldtype": "Float",
    "label": "Distance from Top Edge",
-   "default": "15.00",
+   "default": "14.60",
    "depends_on": "print_payee_address"
   },
   {
@@ -455,14 +455,14 @@
    "fieldname": "memo_from_top_edge",
    "fieldtype": "Float",
    "label": "Distance from Top Edge",
-   "default": "16.00",
+   "default": "17.20",
    "depends_on": "print_memo"
   },
   {
    "fieldname": "memo_from_left_edge",
    "fieldtype": "Float",
    "label": "Distance from Left Edge",
-   "default": "3.00",
+   "default": "2.00",
    "depends_on": "print_memo"
   },
   {
@@ -491,7 +491,7 @@
    "fieldname": "signature_from_top_edge",
    "fieldtype": "Float",
    "label": "Distance from Top Edge",
-   "default": "15.50",
+   "default": "16.00",
    "depends_on": "signature"
   },
   {
@@ -543,7 +543,7 @@
  ],
  "links": [],
  "max_attachments": 1,
- "modified": "2026-12-17 09:18:39.479330",
+ "modified": "2026-12-17 09:24:48.771340",
  "modified_by": "Administrator",
  "module": "US Check Printing",
  "name": "US Check Print Template",
