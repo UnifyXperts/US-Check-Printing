@@ -1,0 +1,26 @@
+name: Feature request
+description: A new option, or a change to what prints.
+labels: ["enhancement"]
+body:
+  - type: markdown
+    attributes:
+      value: A new option goes on the Settings tab of the template, and its default prints the check as before.
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem
+      description: What you cannot print now, and why it matters for your checks.
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposal
+      description: What the check or the stub should show. Name the check paper or the bank rule, if one applies.
+    validations:
+      required: true
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: What you do now
+      description: How you work around the problem today, if you do.

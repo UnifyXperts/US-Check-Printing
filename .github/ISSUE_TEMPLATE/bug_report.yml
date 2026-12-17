@@ -1,0 +1,54 @@
+name: Bug report
+description: Something in the app does not work as the user guide says.
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Do not report a security problem here. See SECURITY.md.
+        Remove payee names, addresses, bank account numbers and signatures from what you paste or attach.
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: What happened
+      description: What you did, and what printed. A photo of a test print on plain paper helps.
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What you expected
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      description: The template settings that you changed, the check paper, and the printer or PDF viewer.
+      placeholder: |
+        1. Set Unit to Inches and Check Size to Letter on the template.
+        2. Turn on Print Payee Address.
+        3. Print a Payment Entry with the template's Print Format.
+    validations:
+      required: true
+  - type: textarea
+    id: error-log
+    attributes:
+      label: Error Log
+      description: The title and the text of the Error Log, if there is one.
+      render: text
+  - type: input
+    id: app-version
+    attributes:
+      label: App version
+      description: From bench version, or the commit.
+      placeholder: us_check_printing 1.0.0
+    validations:
+      required: true
+  - type: input
+    id: frappe-version
+    attributes:
+      label: Frappe and ERPNext versions
+      placeholder: Frappe 16.66.0, ERPNext 16.63.0
+    validations:
+      required: true
