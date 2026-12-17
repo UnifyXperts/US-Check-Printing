@@ -1,7 +1,19 @@
 // Copyright (c) 2026, UnifyXperts and contributors
 // For license information, please see license.txt
 
+const UNIT_SUFFIX = { Centimeters: "cm", Inches: "in" };
+const CM_PER_INCH = 2.54;
+
 frappe.ui.form.on("US Check Print Template", {
+	onload: function (frm) {
+		frm.previous_unit = frm.doc.unit;
+	},
+
+	unit: function (frm) {
+		convert_distances(frm, frm.previous_unit, frm.doc.unit);
+		frm.previous_unit = frm.doc.unit;
+	},
+
 	refresh: function (frm) {
 		if (!frm.is_new()) {
 			frm.add_custom_button(
@@ -11,41 +23,42 @@ frappe.ui.form.on("US Check Print Template", {
 				}
 			).addClass("btn-primary");
 			$(frm.fields_dict.cheque_print_preview.wrapper).empty();
+			const unit = UNIT_SUFFIX[frm.doc.unit] || "cm";
 
 			let template = `
 			<div style="position: relative; overflow-x: scroll;">
 				<div id="cheque_preview"
-					style="width: ${frm.doc.cheque_width}cm;
-					height: ${frm.doc.cheque_height}cm;
+					style="width: ${frm.doc.cheque_width}${unit};
+					height: ${frm.doc.cheque_height}${unit};
 					background-repeat: no-repeat;
 					background-size: cover;">
 
-					<span style="top: ${frm.doc.date_dist_from_top_edge}cm;
-						left: ${frm.doc.date_dist_from_left_edge}cm;
+					<span style="top: ${frm.doc.date_dist_from_top_edge}${unit};
+						left: ${frm.doc.date_dist_from_left_edge}${unit};
 						position: absolute;">
 						Date
 					</span>
 
-					<span style="top: ${frm.doc.check_ref_dist_from_top_edge}cm;
-						left: ${frm.doc.check_ref_dist_from_left_edge}cm;
+					<span style="top: ${frm.doc.check_ref_dist_from_top_edge}${unit};
+						left: ${frm.doc.check_ref_dist_from_left_edge}${unit};
 						position: absolute;">
 						12345
 					</span>
 
-					<span style="top: ${frm.doc.payer_name_from_top_edge}cm;
-						left: ${frm.doc.payer_name_from_left_edge}cm;
+					<span style="top: ${frm.doc.payer_name_from_top_edge}${unit};
+						left: ${frm.doc.payer_name_from_left_edge}${unit};
 						position: absolute;">
 						Payee Name
 					</span>
 
-					<span style="top: ${frm.doc.amt_in_words_from_top_edge}cm;
-						left: ${frm.doc.amt_in_words_from_left_edge}cm;
+					<span style="top: ${frm.doc.amt_in_words_from_top_edge}${unit};
+						left: ${frm.doc.amt_in_words_from_left_edge}${unit};
 						position: absolute;">
 						Amount in Words
 					</span>
 
-					<span style="top: ${frm.doc.amt_in_figures_from_top_edge}cm;
-						left: ${frm.doc.amt_in_figures_from_left_edge}cm;
+					<span style="top: ${frm.doc.amt_in_figures_from_top_edge}${unit};
+						left: ${frm.doc.amt_in_figures_from_left_edge}${unit};
 						position: absolute;">
 						1000
 					</span>
@@ -79,4 +92,14 @@ function create_or_update_print_format(frm) {
 			}
 		},
 	});
+}
+
+// Every Float field of the template is a distance, so a change of unit converts all of them.
+function convert_distances(frm, from_unit, to_unit) {
+	if (!from_unit || from_unit === to_unit) return;
+	const factor = to_unit === "Inches" ? 1 / CM_PER_INCH : CM_PER_INCH;
+	for (const df of frm.meta.fields) {
+		if (df.fieldtype !== "Float" || !frm.doc[df.fieldname]) continue;
+		frm.set_value(df.fieldname, flt(frm.doc[df.fieldname] * factor, 3));
+	}
 }

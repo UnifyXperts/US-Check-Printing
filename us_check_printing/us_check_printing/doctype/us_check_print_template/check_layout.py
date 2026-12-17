@@ -22,7 +22,7 @@ html, body, .print-format, .page-break {
 
 # The stub: the invoices that the check pays, then the check number, date and totals.
 # A check prints it twice, above and below the check, for the payee and for the payer.
-STUB_TABLE = """<div style="position:absolute; top:{top}cm; width:100%;">
+STUB_TABLE = """<div style="position:absolute; top:{top}{unit}; width:100%;">
 	<table style="width:100%; border-collapse: collapse; font-size:11px;">
 		<thead>
 			<tr>
@@ -65,25 +65,25 @@ STUB_TABLE = """<div style="position:absolute; top:{top}cm; width:100%;">
 </div>
 """
 
-CHECK = """<div style="position: relative; top:{starting_position_from_top_edge}cm">
-	<div style="width:{cheque_width}cm;height:{cheque_height}cm;">
-		<span style="top:{date_dist_from_top_edge}cm; left:{date_dist_from_left_edge}cm; position: absolute;">
+CHECK = """<div style="position: relative; top:{starting_position_from_top_edge}{unit}">
+	<div style="width:{cheque_width}{unit};height:{cheque_height}{unit};">
+		<span style="top:{date_dist_from_top_edge}{unit}; left:{date_dist_from_left_edge}{unit}; position: absolute;">
 			{{{{ frappe.utils.formatdate(doc.reference_date) or "" }}}}
 		</span>
-		<span style="top:{check_ref_dist_from_top_edge}cm; left:{check_ref_dist_from_left_edge}cm;
+		<span style="top:{check_ref_dist_from_top_edge}{unit}; left:{check_ref_dist_from_left_edge}{unit};
 			position: absolute; min-width: 6cm;">
 			{{{{ (doc.reference_no or "") | e }}}}
 		</span>
-		<span style="top:{payer_name_from_top_edge}cm; left:{payer_name_from_left_edge}cm;
+		<span style="top:{payer_name_from_top_edge}{unit}; left:{payer_name_from_left_edge}{unit};
 			position: absolute; min-width: 6cm;">
 			{{{{ doc.party_name | e }}}}
 		</span>
-		<span style="top:{amt_in_words_from_top_edge}cm; left:{amt_in_words_from_left_edge}cm;
-			position: absolute; display: block; width: {amt_in_word_width}cm;
-			line-height:{amt_in_words_line_spacing}cm; word-wrap: break-word;">
+		<span style="top:{amt_in_words_from_top_edge}{unit}; left:{amt_in_words_from_left_edge}{unit};
+			position: absolute; display: block; width: {amt_in_word_width}{unit};
+			line-height:{amt_in_words_line_spacing}{unit}; word-wrap: break-word;">
 			{{{{ frappe.utils.money_in_words(doc.base_paid_amount or doc.base_received_amount) }}}}
 		</span>
-		<span style="top:{amt_in_figures_from_top_edge}cm; left:{amt_in_figures_from_left_edge}cm;
+		<span style="top:{amt_in_figures_from_top_edge}{unit}; left:{amt_in_figures_from_left_edge}{unit};
 			position: absolute; min-width: 4cm;">
 			{{{{ doc.get_formatted("base_paid_amount") or doc.get_formatted("base_received_amount") }}}}
 		</span>
@@ -110,16 +110,47 @@ POSITION_FIELDS = (
 
 FULL_PAGE_SIZES = ("A4", "Letter")
 
+UNITS = {"Centimeters": "cm", "Inches": "in"}
+
+# Moves the whole print by the offsets of the template.
+PAGE = """<div style="position:relative; left:{horizontal_offset}{unit}; top:{vertical_offset}{unit};">
+{content}</div>
+"""
+
 
 def make_print_format_html(template) -> str:
 	"""Return the Jinja of the check Print Format for a US Check Print Template."""
-	positions = {field: template.get(field) or 0 for field in POSITION_FIELDS}
-	positions["starting_position_from_top_edge"] = (
-		template.starting_position_from_top_edge or 0 if template.cheque_size in FULL_PAGE_SIZES else 0
-	)
-	return (
-		PAGE_STYLE
-		+ STUB_TABLE.format(top=template.table_1_distance_from_top_edge or 0)
-		+ CHECK.format(**positions)
-		+ STUB_TABLE.format(top=template.table_2_distance_from_top_edge or 0)
-	)
+	return CheckLayout(template).make_html()
+
+
+class CheckLayout:
+	"""The Jinja of a check Print Format, made from the settings of a US Check Print Template."""
+
+	def __init__(self, template):
+		self.template = template
+		self.unit = UNITS.get(template.unit, "cm")
+
+	def make_html(self) -> str:
+		content = (
+			self.make_stub(self.template.table_1_distance_from_top_edge)
+			+ self.make_check()
+			+ self.make_stub(self.template.table_2_distance_from_top_edge)
+		)
+		return PAGE_STYLE + PAGE.format(
+			horizontal_offset=self.template.horizontal_offset or 0,
+			vertical_offset=self.template.vertical_offset or 0,
+			unit=self.unit,
+			content=content,
+		)
+
+	def make_stub(self, top) -> str:
+		return STUB_TABLE.format(top=top or 0, unit=self.unit)
+
+	def make_check(self) -> str:
+		positions = {field: self.template.get(field) or 0 for field in POSITION_FIELDS}
+		positions["starting_position_from_top_edge"] = (
+			self.template.starting_position_from_top_edge or 0
+			if self.template.cheque_size in FULL_PAGE_SIZES
+			else 0
+		)
+		return CHECK.format(unit=self.unit, **positions)

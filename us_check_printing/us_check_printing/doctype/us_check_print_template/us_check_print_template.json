@@ -5,6 +5,7 @@
  "doctype": "DocType",
  "engine": "InnoDB",
  "field_order": [
+  "layout_tab",
   "settings",
   "has_print_format",
   "primary_settings",
@@ -38,13 +39,19 @@
   "amt_in_figures_from_top_edge",
   "amt_in_figures_from_left_edge",
   "preview",
-  "cheque_print_preview"
+  "cheque_print_preview",
+  "settings_tab",
+  "alignment_section",
+  "unit",
+  "column_break_alignment",
+  "horizontal_offset",
+  "vertical_offset"
  ],
  "fields": [
   {
    "fieldname": "settings",
    "fieldtype": "HTML",
-   "options": "<div>\n<h3> All dimensions in centimeter only </h3>\n</div>"
+   "options": "<p class=\"text-muted\">Enter every distance in the unit set on the Settings tab.</p>"
   },
   {
    "default": "0",
@@ -252,11 +259,52 @@
    "fieldtype": "Float",
    "label": "Distance from Top Edge",
    "precision": "2"
+  },
+  {
+   "fieldname": "layout_tab",
+   "fieldtype": "Tab Break",
+   "label": "Layout"
+  },
+  {
+   "fieldname": "settings_tab",
+   "fieldtype": "Tab Break",
+   "label": "Settings"
+  },
+  {
+   "fieldname": "alignment_section",
+   "fieldtype": "Section Break",
+   "label": "Alignment"
+  },
+  {
+   "fieldname": "unit",
+   "fieldtype": "Select",
+   "label": "Unit",
+   "options": "Centimeters\nInches",
+   "default": "Centimeters",
+   "description": "The unit of every distance on this template. A change converts the distances."
+  },
+  {
+   "fieldname": "column_break_alignment",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "horizontal_offset",
+   "fieldtype": "Float",
+   "label": "Horizontal Offset",
+   "default": "0",
+   "description": "Moves the whole print to the right. A negative value moves it to the left. Use it when your printer prints off its mark."
+  },
+  {
+   "fieldname": "vertical_offset",
+   "fieldtype": "Float",
+   "label": "Vertical Offset",
+   "default": "0",
+   "description": "Moves the whole print down. A negative value moves it up."
   }
  ],
  "links": [],
  "max_attachments": 1,
- "modified": "2026-12-16 21:19:43.545804",
+ "modified": "2026-12-17 09:13:25.162905",
  "modified_by": "Administrator",
  "module": "US Check Printing",
  "name": "US Check Print Template",

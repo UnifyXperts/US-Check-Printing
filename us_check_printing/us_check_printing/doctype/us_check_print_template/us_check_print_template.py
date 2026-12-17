@@ -34,12 +34,15 @@ class USCheckPrintTemplate(Document):
 		date_dist_from_left_edge: DF.Float
 		date_dist_from_top_edge: DF.Float
 		has_print_format: DF.Check
+		horizontal_offset: DF.Float
 		payer_name_from_left_edge: DF.Float
 		payer_name_from_top_edge: DF.Float
 		scanned_cheque: DF.Attach | None
 		starting_position_from_top_edge: DF.Float
 		table_1_distance_from_top_edge: DF.Float
 		table_2_distance_from_top_edge: DF.Float
+		unit: DF.Literal["Centimeters", "Inches"]
+		vertical_offset: DF.Float
 	# end: auto-generated types
 
 	pass
