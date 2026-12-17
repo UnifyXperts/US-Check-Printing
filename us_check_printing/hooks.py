@@ -89,12 +89,12 @@ jinja = {
 # ------------
 
 # before_install = "us_check_printing.install.before_install"
-# after_install = "us_check_printing.install.after_install"
+after_install = "us_check_printing.install.after_install"
 
 # Uninstallation
 # ------------
 
-# before_uninstall = "us_check_printing.uninstall.before_uninstall"
+before_uninstall = "us_check_printing.install.before_uninstall"
 # after_uninstall = "us_check_printing.uninstall.after_uninstall"
 
 # Integration Setup
