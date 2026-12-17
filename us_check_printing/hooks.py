@@ -8,18 +8,21 @@ app_license = "mit"
 # Apps
 # ------------------
 
-# required_apps = []
+required_apps = ["erpnext"]
 
-# Each item in the list will be shown as an app in the apps page
-add_to_apps_screen = [
-	{
-		"name": "us_check_printing",
-		"logo": "/assets/us_check_printing/images/logo_us_check_printing.png",
-		"title": "US Check Printing",
-		"route": "/app/us-check-print-template",
-		"has_permission": "us_check_printing.api.permission.has_app_permission"
-	}
-]
+# The app has no place of its own on the desk. Its module ships no navigation, and the
+# Accounting sidebar carries it: install.py adds the templates there.
+code_only_modules = {"US Check Printing": ["Accounts"]}
+
+# Functions the check Print Formats call
+jinja = {
+	"methods": [
+		"us_check_printing.print_helpers.us_check_amount_in_words",
+		"us_check_printing.print_helpers.us_check_amount_in_figures",
+		"us_check_printing.print_helpers.us_check_payee_address",
+		"us_check_printing.print_helpers.us_check_memo",
+	]
+}
 
 # Includes in <head>
 # ------------------
@@ -86,12 +89,12 @@ add_to_apps_screen = [
 # ------------
 
 # before_install = "us_check_printing.install.before_install"
-# after_install = "us_check_printing.install.after_install"
+after_install = "us_check_printing.install.after_install"
 
 # Uninstallation
 # ------------
 
-# before_uninstall = "us_check_printing.uninstall.before_uninstall"
+before_uninstall = "us_check_printing.install.before_uninstall"
 # after_uninstall = "us_check_printing.uninstall.after_uninstall"
 
 # Integration Setup
@@ -249,4 +252,3 @@ add_to_apps_screen = [
 # ------------
 # List of apps whose translatable strings should be excluded from this app's translations.
 # ignore_translatable_strings_from = []
-
