@@ -10,16 +10,9 @@ app_license = "mit"
 
 # required_apps = []
 
-# Each item in the list will be shown as an app in the apps page
-add_to_apps_screen = [
-	{
-		"name": "us_check_printing",
-		"logo": "/assets/us_check_printing/images/logo_us_check_printing.png",
-		"title": "US Check Printing",
-		"route": "/desk/us-check-print-template",
-		"has_permission": "us_check_printing.api.permission.has_app_permission",
-	}
-]
+# The app has no place of its own on the desk. Its module ships no navigation, and the
+# Accounting sidebar carries it: install.py adds the templates there.
+code_only_modules = {"US Check Printing": ["Accounts"]}
 
 # Functions the check Print Formats call
 jinja = {
