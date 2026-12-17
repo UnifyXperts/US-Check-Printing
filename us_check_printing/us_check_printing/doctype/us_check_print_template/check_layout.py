@@ -36,7 +36,7 @@ STUB_TABLE = """<div style="position:absolute; top:{top}cm; width:100%;">
 		<tbody>
 			{{% for row in doc.references %}}
 			<tr>
-				<td>{{{{ row.reference_name or "" }}}}</td>
+				<td>{{{{ (row.reference_name or "") | e }}}}</td>
 				<td>{{{{ frappe.utils.formatdate(frappe.db.get_value(row.reference_doctype, row.reference_name, "posting_date")) or "" }}}}</td>
 				<td>{{{{ row.reference_doctype or "" }}}}</td>
 				<td style="text-align:right;">{{{{ row.get_formatted("allocated_amount", doc) }}}}</td>
@@ -54,7 +54,7 @@ STUB_TABLE = """<div style="position:absolute; top:{top}cm; width:100%;">
 				<td style="text-align:right;"><b>Check Amount</b></td>
 			</tr>
 			<tr>
-				<td>{{{{ doc.reference_no or "" }}}}</td>
+				<td>{{{{ (doc.reference_no or "") | e }}}}</td>
 				<td>{{{{ frappe.utils.formatdate(doc.posting_date) or "" }}}}</td>
 				<td style="text-align:center;"><b>Totals →</b></td>
 				<td style="text-align:right;">{{{{ doc.get_formatted("total_allocated_amount") }}}}</td>
@@ -72,11 +72,11 @@ CHECK = """<div style="position: relative; top:{starting_position_from_top_edge}
 		</span>
 		<span style="top:{check_ref_dist_from_top_edge}cm; left:{check_ref_dist_from_left_edge}cm;
 			position: absolute; min-width: 6cm;">
-			{{{{ doc.reference_no or "" }}}}
+			{{{{ (doc.reference_no or "") | e }}}}
 		</span>
 		<span style="top:{payer_name_from_top_edge}cm; left:{payer_name_from_left_edge}cm;
 			position: absolute; min-width: 6cm;">
-			{{{{ doc.party_name }}}}
+			{{{{ doc.party_name | e }}}}
 		</span>
 		<span style="top:{amt_in_words_from_top_edge}cm; left:{amt_in_words_from_left_edge}cm;
 			position: absolute; display: block; width: {amt_in_word_width}cm;
