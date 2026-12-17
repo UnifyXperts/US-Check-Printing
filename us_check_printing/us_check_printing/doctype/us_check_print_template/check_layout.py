@@ -105,6 +105,10 @@ MEMO = """
 
 MEMO_SOURCES = ("Supplier Invoice Numbers", "Remarks")
 
+# The template accepts only a private file URL without quotes or braces, so it is safe here.
+SIGNATURE = """
+		<img src="{url}" alt="" style="top:{top}{unit}; left:{left}{unit}; width:{width}{unit}; position: absolute;">"""
+
 POSITION_FIELDS = (
 	"cheque_width",
 	"cheque_height",
@@ -215,6 +219,14 @@ class CheckLayout:
 				source=self.template.memo_source
 				if self.template.memo_source in MEMO_SOURCES
 				else MEMO_SOURCES[0],
+				unit=self.unit,
+			)
+		if self.template.signature:
+			extras += SIGNATURE.format(
+				url=self.template.signature,
+				top=self.template.signature_from_top_edge or 0,
+				left=self.template.signature_from_left_edge or 0,
+				width=self.template.signature_width or 0,
 				unit=self.unit,
 			)
 		return extras

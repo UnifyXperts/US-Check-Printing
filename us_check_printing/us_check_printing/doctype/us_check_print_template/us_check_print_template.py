@@ -1,6 +1,8 @@
 # Copyright (c) 2026, UnifyXperts and contributors
 # For license information, please see license.txt
 
+import re
+
 import frappe
 from frappe import _
 from frappe.model.document import Document
@@ -8,6 +10,8 @@ from frappe.model.document import Document
 from us_check_printing.us_check_printing.doctype.us_check_print_template.check_layout import (
 	make_print_format_html,
 )
+
+SIGNATURE_URL = re.compile(r"/private/files/[^\"'<>{}%]+")
 
 
 class USCheckPrintTemplate(Document):
@@ -52,6 +56,10 @@ class USCheckPrintTemplate(Document):
 		protect_amount: DF.Check
 		scanned_cheque: DF.Attach | None
 		show_currency_symbol: DF.Check
+		signature: DF.AttachImage | None
+		signature_from_left_edge: DF.Float
+		signature_from_top_edge: DF.Float
+		signature_width: DF.Float
 		starting_position_from_top_edge: DF.Float
 		table_1_distance_from_top_edge: DF.Float
 		table_2_distance_from_top_edge: DF.Float
@@ -59,7 +67,16 @@ class USCheckPrintTemplate(Document):
 		vertical_offset: DF.Float
 	# end: auto-generated types
 
-	pass
+	def validate(self):
+		self.validate_signature()
+
+	def validate_signature(self):
+		"""The signature prints on checks, so keep it private and out of the print's Jinja."""
+		if self.signature and not SIGNATURE_URL.fullmatch(self.signature):
+			frappe.throw(
+				_("Attach the signature as a private file. Its file name may hold no quotes, braces or %."),
+				title=_("Signature Not Private"),
+			)
 
 
 @frappe.whitelist(methods=["POST"])

@@ -67,7 +67,13 @@
   "column_break_memo",
   "memo_from_top_edge",
   "memo_from_left_edge",
-  "memo_width"
+  "memo_width",
+  "signature_section",
+  "signature",
+  "column_break_signature",
+  "signature_from_top_edge",
+  "signature_from_left_edge",
+  "signature_width"
  ],
  "fields": [
   {
@@ -460,11 +466,47 @@
    "label": "Width",
    "default": "8.00",
    "depends_on": "print_memo"
+  },
+  {
+   "fieldname": "signature_section",
+   "fieldtype": "Section Break",
+   "label": "Signature"
+  },
+  {
+   "fieldname": "signature",
+   "fieldtype": "Attach Image",
+   "label": "Signature",
+   "description": "An image of the signature, attached as a private file. It prints on every check of this template. Leave it empty to sign by hand."
+  },
+  {
+   "fieldname": "column_break_signature",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "signature_from_top_edge",
+   "fieldtype": "Float",
+   "label": "Distance from Top Edge",
+   "default": "15.50",
+   "depends_on": "signature"
+  },
+  {
+   "fieldname": "signature_from_left_edge",
+   "fieldtype": "Float",
+   "label": "Distance from Left Edge",
+   "default": "13.00",
+   "depends_on": "signature"
+  },
+  {
+   "fieldname": "signature_width",
+   "fieldtype": "Float",
+   "label": "Width",
+   "default": "5.00",
+   "depends_on": "signature"
   }
  ],
  "links": [],
  "max_attachments": 1,
- "modified": "2026-12-17 09:17:23.908028",
+ "modified": "2026-12-17 09:18:00.089729",
  "modified_by": "Administrator",
  "module": "US Check Printing",
  "name": "US Check Print Template",
