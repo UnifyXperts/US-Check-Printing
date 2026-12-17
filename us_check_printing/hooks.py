@@ -8,7 +8,7 @@ app_license = "mit"
 # Apps
 # ------------------
 
-# required_apps = []
+required_apps = ["erpnext"]
 
 # The app has no place of its own on the desk. Its module ships no navigation, and the
 # Accounting sidebar carries it: install.py adds the templates there.
