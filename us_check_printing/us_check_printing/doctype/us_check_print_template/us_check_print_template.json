@@ -73,7 +73,12 @@
   "column_break_signature",
   "signature_from_top_edge",
   "signature_from_left_edge",
-  "signature_width"
+  "signature_width",
+  "stub_section",
+  "stubs",
+  "column_break_stub",
+  "stub_reference",
+  "stub_shows_invoice_total"
  ],
  "fields": [
   {
@@ -502,11 +507,43 @@
    "label": "Width",
    "default": "5.00",
    "depends_on": "signature"
+  },
+  {
+   "fieldname": "stub_section",
+   "fieldtype": "Section Break",
+   "label": "Stub"
+  },
+  {
+   "fieldname": "stubs",
+   "fieldtype": "Select",
+   "label": "Print Stubs",
+   "options": "Above and Below\nAbove\nBelow\nNone",
+   "default": "Above and Below",
+   "description": "The stub lists the invoices the check pays. Pick where it prints, to fit your check paper."
+  },
+  {
+   "fieldname": "column_break_stub",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "stub_reference",
+   "fieldtype": "Select",
+   "label": "Reference Column",
+   "options": "Document Name\nSupplier Invoice No",
+   "default": "Document Name",
+   "description": "Supplier Invoice No shows the supplier's own invoice number, so the payee can match the payment. It falls back to the document name."
+  },
+  {
+   "fieldname": "stub_shows_invoice_total",
+   "fieldtype": "Check",
+   "label": "Show Invoice Total in Amount Column",
+   "default": "0",
+   "description": "The Amount column shows the invoice total and Net Amount shows the amount paid. Clear it to show the amount paid in both."
   }
  ],
  "links": [],
  "max_attachments": 1,
- "modified": "2026-12-17 09:18:00.089729",
+ "modified": "2026-12-17 09:18:39.479330",
  "modified_by": "Administrator",
  "module": "US Check Printing",
  "name": "US Check Print Template",

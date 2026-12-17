@@ -21,7 +21,7 @@ html, body, .print-format, .page-break {
 """
 
 # The stub: the invoices that the check pays, then the check number, date and totals.
-# A check prints it twice, above and below the check, for the payee and for the payer.
+# A check prints it above the check, below it, or both, as the Settings tab says.
 STUB_TABLE = """<div style="position:absolute; top:{top}{unit}; width:100%;">
 	<table style="width:100%; border-collapse: collapse; font-size:11px;">
 		<thead>
@@ -36,10 +36,10 @@ STUB_TABLE = """<div style="position:absolute; top:{top}{unit}; width:100%;">
 		<tbody>
 			{{% for row in doc.references %}}
 			<tr>
-				<td>{{{{ (row.reference_name or "") | e }}}}</td>
+				<td>{{{{ ({reference}) | e }}}}</td>
 				<td>{{{{ frappe.utils.formatdate(frappe.db.get_value(row.reference_doctype, row.reference_name, "posting_date")) or "" }}}}</td>
 				<td>{{{{ row.reference_doctype or "" }}}}</td>
-				<td style="text-align:right;">{{{{ row.get_formatted("allocated_amount", doc) }}}}</td>
+				<td style="text-align:right;">{{{{ row.get_formatted("{amount_field}", doc) }}}}</td>
 				<td style="text-align:right;">{{{{ row.get_formatted("allocated_amount", doc) }}}}</td>
 			</tr>
 			{{% endfor %}}
@@ -130,6 +130,11 @@ FULL_PAGE_SIZES = ("A4", "Letter")
 
 UNITS = {"Centimeters": "cm", "Inches": "in"}
 
+STUB_REFERENCES = {
+	"Document Name": 'row.reference_name or ""',
+	"Supplier Invoice No": 'row.bill_no or row.reference_name or ""',
+}
+
 FONTS = {
 	"Arial": "Arial, sans-serif",
 	"Courier New": "'Courier New', monospace",
@@ -171,11 +176,12 @@ class CheckLayout:
 		self.unit = UNITS.get(template.unit, "cm")
 
 	def make_html(self) -> str:
-		content = (
-			self.make_stub(self.template.table_1_distance_from_top_edge)
-			+ self.make_check()
-			+ self.make_stub(self.template.table_2_distance_from_top_edge)
-		)
+		stubs = self.template.stubs or "Above and Below"
+		content = self.make_check()
+		if stubs in ("Above and Below", "Above"):
+			content = self.make_stub(self.template.table_1_distance_from_top_edge) + content
+		if stubs in ("Above and Below", "Below"):
+			content += self.make_stub(self.template.table_2_distance_from_top_edge)
 		return PAGE_STYLE + PAGE.format(
 			horizontal_offset=self.template.horizontal_offset or 0,
 			vertical_offset=self.template.vertical_offset or 0,
@@ -184,7 +190,12 @@ class CheckLayout:
 		)
 
 	def make_stub(self, top) -> str:
-		return STUB_TABLE.format(top=top or 0, unit=self.unit)
+		return STUB_TABLE.format(
+			top=top or 0,
+			unit=self.unit,
+			reference=STUB_REFERENCES.get(self.template.stub_reference) or STUB_REFERENCES["Document Name"],
+			amount_field="total_amount" if self.template.stub_shows_invoice_total else "allocated_amount",
+		)
 
 	def make_check(self) -> str:
 		positions = {field: self.template.get(field) or 0 for field in POSITION_FIELDS}

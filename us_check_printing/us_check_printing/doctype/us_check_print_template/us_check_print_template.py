@@ -61,6 +61,9 @@ class USCheckPrintTemplate(Document):
 		signature_from_top_edge: DF.Float
 		signature_width: DF.Float
 		starting_position_from_top_edge: DF.Float
+		stub_reference: DF.Literal["Document Name", "Supplier Invoice No"]
+		stub_shows_invoice_total: DF.Check
+		stubs: DF.Literal["Above and Below", "Above", "Below", "None"]
 		table_1_distance_from_top_edge: DF.Float
 		table_2_distance_from_top_edge: DF.Float
 		unit: DF.Literal["Centimeters", "Inches"]
