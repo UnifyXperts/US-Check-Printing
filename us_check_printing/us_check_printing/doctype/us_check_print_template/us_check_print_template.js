@@ -24,12 +24,12 @@ frappe.ui.form.on("US Check Print Template", {
 
 	refresh: function (frm) {
 		if (!frm.is_new()) {
-			frm.add_custom_button(
-				frm.doc.has_print_format ? __("Update Print Format") : __("Create Print Format"),
-				function () {
+			// Saving updates an existing Print Format, so the button only creates the first one.
+			if (!frm.doc.has_print_format) {
+				frm.add_custom_button(__("Create Print Format"), function () {
 					create_or_update_print_format(frm);
-				}
-			).addClass("btn-primary");
+				}).addClass("btn-primary");
+			}
 			$(frm.fields_dict.cheque_print_preview.wrapper).empty();
 			const unit = UNIT_SUFFIX[frm.doc.unit] || "cm";
 
@@ -95,12 +95,9 @@ function create_or_update_print_format(frm) {
 			template_name: frm.doc.name,
 		},
 		callback: function (r) {
-			if (!r.exc && !frm.doc.has_print_format) {
-				frappe.model.sync(r.message);
-				frappe.set_route("Form", r.message.doctype, r.message.name);
-			} else {
-				frappe.msgprint(__("Print settings updated"));
-			}
+			if (r.exc) return;
+			frappe.model.sync(r.message);
+			frappe.set_route("Form", r.message.doctype, r.message.name);
 		},
 	});
 }

@@ -73,6 +73,19 @@ class USCheckPrintTemplate(Document):
 	def validate(self):
 		self.validate_signature()
 
+	def on_update(self):
+		# A saved change reaches the print at once, so no one prints with old settings.
+		if self.has_print_format:
+			self.update_print_format()
+
+	def update_print_format(self):
+		print_format = get_print_format(self.name)
+		print_format.html = make_print_format_html(self)
+		# The HTML is built from this template's numbers and fixed text only. The user needs no
+		# permission on Print Format for it.
+		print_format.save(ignore_permissions=True)
+		return print_format
+
 	def validate_signature(self):
 		"""The signature prints on checks, so keep it private and out of the print's Jinja."""
 		if self.signature and not SIGNATURE_URL.fullmatch(self.signature):
@@ -90,14 +103,8 @@ def create_or_update_cheque_print_format(template_name: str):
 			frappe.PermissionError,
 		)
 
-	cheque_print = get_print_format(template_name)
-
-	doc = frappe.get_doc("US Check Print Template", template_name)
-	cheque_print.html = make_print_format_html(doc)
-	cheque_print.save(ignore_permissions=True)
-
+	cheque_print = frappe.get_doc("US Check Print Template", template_name).update_print_format()
 	frappe.db.set_value("US Check Print Template", template_name, "has_print_format", 1)
-
 	return cheque_print
 
 
