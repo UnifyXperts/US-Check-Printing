@@ -3,7 +3,7 @@ app_title = "US Check Printing"
 app_publisher = "UnifyXperts"
 app_description = "Printing Style of US Checks"
 app_email = "support@unifyxperts.com"
-app_license = "mit"
+app_license = "gpl-3.0"
 app_logo_url = "/assets/us_check_printing/images/logo.svg"
 
 # Apps
