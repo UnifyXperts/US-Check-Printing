@@ -154,6 +154,19 @@ def make_template(bank_name="_Test Bank For Check Layout", **values):
 
 
 def make_supplier() -> str:
+	# An Address needs a default Address Template, which a site gets from its setup wizard.
+	if not frappe.db.exists("Address Template", {"is_default": 1}):
+		if frappe.db.exists("Address Template", "United States"):
+			frappe.db.set_value("Address Template", "United States", "is_default", 1)
+		else:
+			frappe.get_doc(
+				{
+					"doctype": "Address Template",
+					"country": "United States",
+					"is_default": 1,
+					"template": "{{ address_line1 }}<br>{{ city }}",
+				}
+			).insert()
 	supplier = frappe.get_doc({"doctype": "Supplier", "supplier_name": "_Test Check Payee"}).insert()
 	frappe.get_doc(
 		{
