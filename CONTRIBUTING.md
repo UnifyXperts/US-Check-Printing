@@ -79,6 +79,8 @@ CI runs the code checks, the Frappe semgrep rules and all the tests. A maintaine
 - `feat!:`, or a `BREAKING CHANGE:` footer, gives a major version. Explain the change in the footer.
 - The other types give no release.
 
+After a release, the Marketplace workflow opens a pull request on `frappe/marketplace`. It lists the new version in Frappe's app registry, which Pilot reads. The registry checks the release and merges the pull request.
+
 ## Security
 
 Do not report a security problem in a public issue. See [SECURITY.md](SECURITY.md).
