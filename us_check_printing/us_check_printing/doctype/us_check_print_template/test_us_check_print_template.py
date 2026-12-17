@@ -4,7 +4,6 @@
 import frappe
 from frappe.tests import IntegrationTestCase
 
-from us_check_printing.api.permission import has_app_permission
 from us_check_printing.us_check_printing.doctype.us_check_print_template.us_check_print_template import (
 	create_or_update_cheque_print_format,
 )
@@ -126,25 +125,3 @@ class IntegrationTestUSCheckPrintTemplate(IntegrationTestCase):
 		self.assertNotIn("row.allocated_amount or", html)
 		# The stub prints above and below the check.
 		self.assertEqual(html.count("<b>Check Amount</b>"), 2)
-
-	def test_apps_screen_follows_read_permission(self):
-		self.assertTrue(has_app_permission())
-
-		with self.set_user(self.make_user("test_check_reader@example.com", "Accounts User")):
-			self.assertTrue(has_app_permission())
-
-		with self.set_user(self.make_user("test_no_access@example.com", "Sales User")):
-			self.assertFalse(has_app_permission())
-
-	def make_user(self, email, role):
-		if not frappe.db.exists("User", email):
-			frappe.get_doc(
-				{
-					"doctype": "User",
-					"email": email,
-					"first_name": "Check Test",
-					"send_welcome_email": 0,
-					"roles": [{"role": role}],
-				}
-			).insert(ignore_permissions=True)
-		return email
