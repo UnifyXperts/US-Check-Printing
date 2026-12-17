@@ -6,10 +6,13 @@ import re
 import frappe
 from frappe import _
 from frappe.model.document import Document
+from frappe.utils import flt
 
 from us_check_printing.us_check_printing.doctype.us_check_print_template.check_layout import (
 	make_print_format_html,
 )
+
+CM_PER_INCH = 2.54
 
 SIGNATURE_URL = re.compile(r"/private/files/[^\"'<>{}%]+")
 
@@ -72,6 +75,39 @@ class USCheckPrintTemplate(Document):
 
 	def validate(self):
 		self.validate_signature()
+		self.convert_distances()
+
+	def convert_distances(self):
+		"""Convert the distances when the unit changes outside the form, such as by Data Import.
+
+		The form converts them as soon as the unit is picked, so they reach here changed. Only a
+		new unit with every distance as it was saved is converted, so nothing converts twice.
+		"""
+		before = self.get_doc_before_save()
+		if not before or not self.unit or self.unit == before.unit:
+			return
+
+		distances = [df.fieldname for df in self.meta.fields if df.fieldtype == "Float"]
+		if any(flt(self.get(field)) != flt(before.get(field)) for field in distances):
+			return
+
+		factor, precision = (1 / CM_PER_INCH, 3) if self.unit == "Inches" else (CM_PER_INCH, 2)
+		for field in distances:
+			if self.get(field):
+				self.set(field, flt(self.get(field) * factor, precision))
+
+	def on_update(self):
+		# A saved change reaches the print at once, so no one prints with old settings.
+		if self.has_print_format:
+			self.update_print_format()
+
+	def update_print_format(self):
+		print_format = get_print_format(self.name)
+		print_format.html = make_print_format_html(self)
+		# The HTML is built from this template's numbers and fixed text only. The user needs no
+		# permission on Print Format for it.
+		print_format.save(ignore_permissions=True)
+		return print_format
 
 	def validate_signature(self):
 		"""The signature prints on checks, so keep it private and out of the print's Jinja."""
@@ -90,14 +126,8 @@ def create_or_update_cheque_print_format(template_name: str):
 			frappe.PermissionError,
 		)
 
-	cheque_print = get_print_format(template_name)
-
-	doc = frappe.get_doc("US Check Print Template", template_name)
-	cheque_print.html = make_print_format_html(doc)
-	cheque_print.save(ignore_permissions=True)
-
+	cheque_print = frappe.get_doc("US Check Print Template", template_name).update_print_format()
 	frappe.db.set_value("US Check Print Template", template_name, "has_print_format", 1)
-
 	return cheque_print
 
 

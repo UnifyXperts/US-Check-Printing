@@ -9,6 +9,7 @@ from us_check_printing.print_helpers import (
 	us_check_amount_in_words,
 	us_check_memo,
 	us_check_payee_address,
+	us_check_reference_dates,
 )
 from us_check_printing.us_check_printing.doctype.us_check_print_template.check_layout import (
 	make_print_format_html,
@@ -135,6 +136,17 @@ class TestPrintHelpers(IntegrationTestCase):
 		self.assertEqual(us_check_memo(payment, "Remarks"), "Paid &lt;in full&gt;")
 
 
+class TestReferenceDates(IntegrationTestCase):
+	def test_reads_orders_and_skips_what_it_cannot_date(self):
+		payment = frappe.new_doc("Payment Entry")
+		payment.append(
+			"references", {"reference_doctype": "Purchase Order", "reference_name": "_Test PO None"}
+		)
+		payment.append("references", {"reference_doctype": "ToDo", "reference_name": "_Test ToDo None"})
+
+		self.assertEqual(us_check_reference_dates(payment), {})
+
+
 def make_template(bank_name="_Test Bank For Check Layout", **values):
 	template = frappe.new_doc("US Check Print Template")
 	template.update({"bank_name": bank_name, "cheque_size": "Regular", **values})
@@ -142,6 +154,19 @@ def make_template(bank_name="_Test Bank For Check Layout", **values):
 
 
 def make_supplier() -> str:
+	# An Address needs a default Address Template, which a site gets from its setup wizard.
+	if not frappe.db.exists("Address Template", {"is_default": 1}):
+		if frappe.db.exists("Address Template", "United States"):
+			frappe.db.set_value("Address Template", "United States", "is_default", 1)
+		else:
+			frappe.get_doc(
+				{
+					"doctype": "Address Template",
+					"country": "United States",
+					"is_default": 1,
+					"template": "{{ address_line1 }}<br>{{ city }}",
+				}
+			).insert()
 	supplier = frappe.get_doc({"doctype": "Supplier", "supplier_name": "_Test Check Payee"}).insert()
 	frappe.get_doc(
 		{

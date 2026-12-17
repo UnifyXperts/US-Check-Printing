@@ -7,7 +7,11 @@ from frappe.tests import IntegrationTestCase
 from us_check_printing.install import (
 	TEMPLATE_DOCTYPE,
 	add_to_accounting_sidebar,
+	delete_check_print_formats,
 	remove_from_accounting_sidebar,
+)
+from us_check_printing.us_check_printing.doctype.us_check_print_template.us_check_print_template import (
+	create_or_update_cheque_print_format,
 )
 
 
@@ -29,6 +33,28 @@ class TestInstall(IntegrationTestCase):
 		remove_from_accounting_sidebar()
 
 		self.assertEqual(sidebar_rows(), [])
+
+	def test_uninstall_deletes_the_check_print_formats_only(self):
+		template = frappe.get_doc(
+			{"doctype": TEMPLATE_DOCTYPE, "bank_name": "_Test Bank For Uninstall", "cheque_size": "Regular"}
+		).insert()
+		create_or_update_cheque_print_format(template.name)
+		other = frappe.get_doc(
+			{
+				"doctype": "Print Format",
+				"name": "_Test Payment Layout",
+				"doc_type": "Payment Entry",
+				"standard": "No",
+				"custom_format": 1,
+				"print_format_type": "Jinja",
+				"html": "<p>Payment</p>",
+			}
+		).insert()
+
+		delete_check_print_formats()
+
+		self.assertFalse(frappe.db.exists("Print Format", template.name))
+		self.assertTrue(frappe.db.exists("Print Format", other.name))
 
 	def test_the_app_has_no_place_of_its_own_on_the_desk(self):
 		self.assertEqual(frappe.get_hooks("add_to_apps_screen", app_name="us_check_printing"), [])

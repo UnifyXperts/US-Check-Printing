@@ -1,9 +1,10 @@
 app_name = "us_check_printing"
 app_title = "US Check Printing"
 app_publisher = "UnifyXperts"
-app_description = "Printing Style of US Checks"
-app_email = "manan@unifyxperts.com"
-app_license = "mit"
+app_description = "Print US checks and their stubs from ERPNext payments, placed to fit your own check paper"
+app_email = "support@unifyxperts.com"
+app_license = "gpl-3.0"
+app_logo_url = "/assets/us_check_printing/images/logo.svg"
 
 # Apps
 # ------------------
@@ -21,6 +22,7 @@ jinja = {
 		"us_check_printing.print_helpers.us_check_amount_in_figures",
 		"us_check_printing.print_helpers.us_check_payee_address",
 		"us_check_printing.print_helpers.us_check_memo",
+		"us_check_printing.print_helpers.us_check_reference_dates",
 	]
 }
 
