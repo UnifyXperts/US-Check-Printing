@@ -1,7 +1,7 @@
 [project]
 name = "us_check_printing"
 authors = [
-    { name = "UnifyXperts", email = "manan@unifyxperts.com"}
+    { name = "UnifyXperts", email = "support@unifyxperts.com"}
 ]
 description = "Printing Style of US Checks"
 requires-python = ">=3.14"

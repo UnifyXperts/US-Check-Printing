@@ -2,7 +2,7 @@ app_name = "us_check_printing"
 app_title = "US Check Printing"
 app_publisher = "UnifyXperts"
 app_description = "Printing Style of US Checks"
-app_email = "manan@unifyxperts.com"
+app_email = "support@unifyxperts.com"
 app_license = "mit"
 
 # Apps

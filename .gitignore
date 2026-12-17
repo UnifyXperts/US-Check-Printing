@@ -53,3 +53,8 @@ jspm_packages/
 
 # Aider AI Chat
 .aider*
+
+# Local tool files
+.claude/
+CLAUDE.md
+.ruff_cache/
