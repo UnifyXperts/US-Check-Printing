@@ -6,10 +6,13 @@ import re
 import frappe
 from frappe import _
 from frappe.model.document import Document
+from frappe.utils import flt
 
 from us_check_printing.us_check_printing.doctype.us_check_print_template.check_layout import (
 	make_print_format_html,
 )
+
+CM_PER_INCH = 2.54
 
 SIGNATURE_URL = re.compile(r"/private/files/[^\"'<>{}%]+")
 
@@ -72,6 +75,26 @@ class USCheckPrintTemplate(Document):
 
 	def validate(self):
 		self.validate_signature()
+		self.convert_distances()
+
+	def convert_distances(self):
+		"""Convert the distances when the unit changes outside the form, such as by Data Import.
+
+		The form converts them as soon as the unit is picked, so they reach here changed. Only a
+		new unit with every distance as it was saved is converted, so nothing converts twice.
+		"""
+		before = self.get_doc_before_save()
+		if not before or not self.unit or self.unit == before.unit:
+			return
+
+		distances = [df.fieldname for df in self.meta.fields if df.fieldtype == "Float"]
+		if any(flt(self.get(field)) != flt(before.get(field)) for field in distances):
+			return
+
+		factor, precision = (1 / CM_PER_INCH, 3) if self.unit == "Inches" else (CM_PER_INCH, 2)
+		for field in distances:
+			if self.get(field):
+				self.set(field, flt(self.get(field) * factor, precision))
 
 	def on_update(self):
 		# A saved change reaches the print at once, so no one prints with old settings.
