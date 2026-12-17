@@ -1,0 +1,116 @@
+# Lists a release in Frappe's app registry (frappe/marketplace), which Pilot reads for get-app.
+# The release workflow calls this after it tags a new version. You can also start it by hand
+# to list the newest commit of version-16 again.
+#
+# It needs two settings:
+# - The MARKETPLACE_FORK variable: a fork of frappe/marketplace, such as UnifyXperts/marketplace.
+# - The MARKETPLACE_PR_TOKEN secret: a classic token of the fork's owner with the public_repo scope.
+#   It pushes to the fork and opens the pull request on frappe/marketplace.
+name: Marketplace
+
+on:
+  workflow_call:
+    inputs:
+      commit:
+        description: The release commit on version-16
+        required: true
+        type: string
+    secrets:
+      MARKETPLACE_PR_TOKEN:
+        required: false
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  APP: us_check_printing
+  BRANCH: version-16
+  CHANNEL: stable
+  REGISTRY: frappe/marketplace
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    # One publish at a time. A newer one replaces an older one, so the pull request shows the newest release.
+    concurrency:
+      group: marketplace-publish
+      cancel-in-progress: true
+    steps:
+      - name: Check the settings
+        id: settings
+        env:
+          FORK: ${{ vars.MARKETPLACE_FORK }}
+          TOKEN: ${{ secrets.MARKETPLACE_PR_TOKEN }}
+        run: |
+          if [ -z "$FORK" ] || [ -z "$TOKEN" ]; then
+            echo "::warning::Set the MARKETPLACE_FORK variable and the MARKETPLACE_PR_TOKEN secret to list releases in the registry."
+            echo "ready=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "ready=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Check out the app at the release commit
+        if: steps.settings.outputs.ready == 'true'
+        uses: actions/checkout@v7
+        with:
+          ref: ${{ inputs.commit || env.BRANCH }}
+          path: app
+
+      - name: Check out the fork of the registry
+        if: steps.settings.outputs.ready == 'true'
+        uses: actions/checkout@v7
+        with:
+          repository: ${{ vars.MARKETPLACE_FORK }}
+          token: ${{ secrets.MARKETPLACE_PR_TOKEN }}
+          fetch-depth: 0
+          path: registry
+
+      - uses: actions/setup-python@v7
+        if: steps.settings.outputs.ready == 'true'
+        with:
+          python-version: "3.13"
+
+      # The registry's own script reads the version, the Frappe range and the dependencies of the commit.
+      - name: Add the release to the registry
+        id: entry
+        if: steps.settings.outputs.ready == 'true'
+        working-directory: registry
+        run: |
+          pip install --quiet packaging
+          git fetch --quiet "https://github.com/$REGISTRY.git" main
+          git checkout --quiet -B "publish/$APP-$BRANCH" FETCH_HEAD
+          export COMMIT=$(git -C ../app rev-parse HEAD)
+          python3 tools/add_release.py --app-dir ../app --registry .
+          echo "commit=$COMMIT" >> "$GITHUB_OUTPUT"
+          if git diff --quiet; then
+            echo "The registry lists this release already."
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "changed=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Open or update the pull request
+        if: steps.entry.outputs.changed == 'true'
+        working-directory: registry
+        env:
+          GH_TOKEN: ${{ secrets.MARKETPLACE_PR_TOKEN }}
+          FORK: ${{ vars.MARKETPLACE_FORK }}
+          COMMIT: ${{ steps.entry.outputs.commit }}
+        run: |
+          short="${COMMIT:0:8}"
+          branch="publish/$APP-$BRANCH"
+          title="feat($APP): advertise $short from $BRANCH"
+          body="Release published from ${GITHUB_REPOSITORY}@${COMMIT}. Later releases from \`$BRANCH\` update this pull request."
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git commit --quiet -am "feat($APP): advertise $short"
+          git push --quiet --force origin "$branch"
+          number=$(gh pr list -R "$REGISTRY" --state open --json number,headRefName,headRepositoryOwner \
+            --jq ".[] | select(.headRefName == \"$branch\" and .headRepositoryOwner.login == \"${FORK%%/*}\") | .number" | head -1)
+          if [ -n "$number" ]; then
+            gh pr edit "$number" -R "$REGISTRY" --title "$title" --body "$body"
+            echo "Updated $REGISTRY#$number to $short."
+          else
+            gh pr create -R "$REGISTRY" --base main --head "${FORK%%/*}:$branch" --title "$title" --body "$body"
+          fi

@@ -76,3 +76,13 @@ jobs:
           gh pr create --base develop --head sync-version-16-to-develop \
             --title "chore: merge version-16 into develop" \
             --body "The release changed version-16. This pull request brings it to develop. The automatic merge had a conflict."
+
+  # Lists the new version in Frappe's app registry, which Pilot reads for get-app.
+  marketplace:
+    needs: release
+    if: needs.release.outputs.released == 'true'
+    uses: ./.github/workflows/marketplace.yml
+    with:
+      commit: ${{ needs.release.outputs.commit }}
+    secrets:
+      MARKETPLACE_PR_TOKEN: ${{ secrets.MARKETPLACE_PR_TOKEN }}
