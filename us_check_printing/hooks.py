@@ -4,6 +4,7 @@ app_publisher = "UnifyXperts"
 app_description = "Printing Style of US Checks"
 app_email = "support@unifyxperts.com"
 app_license = "mit"
+app_logo_url = "/assets/us_check_printing/images/logo.svg"
 
 # Apps
 # ------------------
