@@ -5,8 +5,11 @@
 
 import frappe
 from frappe.contacts.doctype.address.address import get_default_address
-from frappe.utils import escape_html, flt, fmt_money
+from frappe.utils import escape_html, flt, fmt_money, formatdate
 from num2words import num2words
+
+# The date of a document the check pays. Orders have no posting date.
+DATE_FIELDS = ("posting_date", "transaction_date")
 
 # The amount in figures takes asterisks up to this many characters, so no digit fits before it.
 PROTECTED_AMOUNT_LENGTH = 14
@@ -48,6 +51,29 @@ def us_check_payee_address(doc) -> str:
 		if address.country and address.country != company_country:
 			lines.append(address.country)
 	return "<br>".join(escape_html(line) for line in lines if line)
+
+
+def us_check_reference_dates(doc) -> dict[tuple[str, str], str]:
+	"""Return the date of each document the check pays, keyed by DocType and name.
+
+	It reads one query per DocType, so a long stub costs no more than a short one.
+	"""
+	names_by_doctype: dict[str, list[str]] = {}
+	for row in doc.references:
+		names_by_doctype.setdefault(row.reference_doctype, []).append(row.reference_name)
+
+	dates = {}
+	for doctype, names in names_by_doctype.items():
+		meta = frappe.get_meta(doctype)
+		date_field = next((field for field in DATE_FIELDS if meta.has_field(field)), None)
+		if not date_field:
+			continue
+		rows = frappe.get_all(
+			doctype, filters={"name": ["in", names]}, fields=["name", date_field], as_list=True
+		)
+		for name, date in rows:
+			dates[(doctype, name)] = formatdate(date)
+	return dates
 
 
 def us_check_memo(doc, source: str) -> str:

@@ -34,10 +34,11 @@ STUB_TABLE = """<div style="position:absolute; top:{top}{unit}; width:100%;">
 			</tr>
 		</thead>
 		<tbody>
+			{{% set reference_dates = us_check_reference_dates(doc) %}}
 			{{% for row in doc.references %}}
 			<tr>
 				<td>{{{{ ({reference}) | e }}}}</td>
-				<td>{{{{ frappe.utils.formatdate(frappe.db.get_value(row.reference_doctype, row.reference_name, "posting_date")) or "" }}}}</td>
+				<td>{{{{ reference_dates.get((row.reference_doctype, row.reference_name), "") }}}}</td>
 				<td>{{{{ row.reference_doctype or "" }}}}</td>
 				<td style="text-align:right;">{{{{ row.get_formatted("{amount_field}", doc) }}}}</td>
 				<td style="text-align:right;">{{{{ row.get_formatted("allocated_amount", doc) }}}}</td>
