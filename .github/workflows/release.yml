@@ -1,0 +1,78 @@
+# Makes the tag, the GitHub Release and the version bump when a change reaches version-16.
+# fix: gives a patch version, feat: gives a minor version, feat!: or BREAKING CHANGE gives a major version.
+# chore:, docs:, ci:, style: and refactor: give no release.
+name: Release
+
+on:
+  push:
+    branches: [version-16]
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  release:
+    # The bump commit has [skip ci], so this guard is a second safety.
+    if: ${{ !contains(github.event.head_commit.message, '[skip ci]') }}
+    runs-on: ubuntu-latest
+    outputs:
+      released: ${{ steps.release.outputs.released }}
+      commit: ${{ steps.release.outputs.commit }}
+    steps:
+      - name: Get a token of the release app
+        id: app-token
+        uses: actions/create-github-app-token@v3.4.0
+        with:
+          client-id: ${{ vars.RELEASE_APP_CLIENT_ID }}
+          private-key: ${{ secrets.RELEASE_APP_PRIVATE_KEY }}
+
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+          token: ${{ steps.app-token.outputs.token }}
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+
+      - name: Release
+        id: release
+        env:
+          GITHUB_TOKEN: ${{ steps.app-token.outputs.token }}
+        run: |
+          before=$(git rev-parse HEAD)
+          npx --yes \
+            -p semantic-release@24.2.0 \
+            -p @semantic-release/exec@6.0.3 \
+            -p @semantic-release/git@10.0.1 \
+            -p conventional-changelog-conventionalcommits@8.0.0 \
+            semantic-release
+          git fetch origin version-16
+          after=$(git rev-parse origin/version-16)
+          echo "released=$([ "$before" != "$after" ] && echo true || echo false)" >> "$GITHUB_OUTPUT"
+          echo "commit=$after" >> "$GITHUB_OUTPUT"
+
+      # The bump commit is only on version-16. Bring it to develop, so that develop shows the new version.
+      - name: Merge version-16 into develop
+        if: steps.release.outputs.released == 'true'
+        env:
+          GH_TOKEN: ${{ steps.app-token.outputs.token }}
+          APP_SLUG: ${{ steps.app-token.outputs.app-slug }}
+        run: |
+          git config user.name "$APP_SLUG[bot]"
+          git config user.email "$APP_SLUG[bot]@users.noreply.github.com"
+          git fetch origin develop version-16
+          git checkout -B develop origin/develop
+          if git merge --no-ff origin/version-16 -m "chore: merge version-16 into develop [skip ci]" \
+            && git push origin develop; then
+            exit 0
+          fi
+          git merge --abort || true
+          git push origin origin/version-16:refs/heads/sync-version-16-to-develop --force
+          gh pr create --base develop --head sync-version-16-to-develop \
+            --title "chore: merge version-16 into develop" \
+            --body "The release changed version-16. This pull request brings it to develop. The automatic merge had a conflict."
