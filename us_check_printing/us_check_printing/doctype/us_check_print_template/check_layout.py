@@ -148,10 +148,12 @@ AMOUNT_IN_WORDS = {
 	"Dollars and xx/100": "{{ us_check_amount_in_words(doc.base_paid_amount or doc.base_received_amount) }}",
 }
 
-# Asterisks after the words fill the rest of their last line.
-PROTECTED_WORDS = """<span style="display:flex; align-items:flex-end;">
-				<span>{words}</span>
-				<span style="flex:1 0 0.5cm; overflow:hidden; white-space:nowrap;">{asterisks}</span>
+# Asterisks after the words fill the rest of their last line. A hidden copy of the words sets
+# the height, so the asterisks that run on to a further line are cut off.
+PROTECTED_WORDS = """<span style="display:block; position:relative; overflow:hidden;">
+				<span style="visibility:hidden;">{words}</span>
+				<span style="position:absolute; top:0; left:0; right:0;">{words}
+					<span style="word-break:break-all;">{asterisks}</span></span>
 			</span>"""
 
 # The formatdate formats of the Date Format options. System Format passes none.
