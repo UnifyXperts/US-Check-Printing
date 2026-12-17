@@ -45,7 +45,12 @@
   "unit",
   "column_break_alignment",
   "horizontal_offset",
-  "vertical_offset"
+  "vertical_offset",
+  "text_section",
+  "font_family",
+  "font_size",
+  "column_break_text",
+  "date_format"
  ],
  "fields": [
   {
@@ -300,11 +305,42 @@
    "label": "Vertical Offset",
    "default": "0",
    "description": "Moves the whole print down. A negative value moves it up."
+  },
+  {
+   "fieldname": "text_section",
+   "fieldtype": "Section Break",
+   "label": "Text"
+  },
+  {
+   "fieldname": "font_family",
+   "fieldtype": "Select",
+   "label": "Font",
+   "options": "\nArial\nCourier New\nHelvetica\nTimes New Roman\nVerdana",
+   "description": "The font of the check. Leave it empty to use the font of the print settings."
+  },
+  {
+   "fieldname": "font_size",
+   "fieldtype": "Int",
+   "label": "Font Size (pt)",
+   "non_negative": 1,
+   "description": "Leave it at 0 to use the size of the print settings."
+  },
+  {
+   "fieldname": "column_break_text",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "date_format",
+   "fieldtype": "Select",
+   "label": "Date Format",
+   "options": "System Format\nMM/DD/YYYY\nMonth D, YYYY",
+   "default": "System Format",
+   "description": "The format of the date on the check."
   }
  ],
  "links": [],
  "max_attachments": 1,
- "modified": "2026-12-17 09:13:25.162905",
+ "modified": "2026-12-17 09:14:55.094733",
  "modified_by": "Administrator",
  "module": "US Check Printing",
  "name": "US Check Print Template",

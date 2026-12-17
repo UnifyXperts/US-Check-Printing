@@ -65,10 +65,10 @@ STUB_TABLE = """<div style="position:absolute; top:{top}{unit}; width:100%;">
 </div>
 """
 
-CHECK = """<div style="position: relative; top:{starting_position_from_top_edge}{unit}">
+CHECK = """<div style="position: relative; top:{starting_position_from_top_edge}{unit};{text_style}">
 	<div style="width:{cheque_width}{unit};height:{cheque_height}{unit};">
 		<span style="top:{date_dist_from_top_edge}{unit}; left:{date_dist_from_left_edge}{unit}; position: absolute;">
-			{{{{ frappe.utils.formatdate(doc.reference_date) or "" }}}}
+			{{{{ frappe.utils.formatdate(doc.reference_date{date_format}) or "" }}}}
 		</span>
 		<span style="top:{check_ref_dist_from_top_edge}{unit}; left:{check_ref_dist_from_left_edge}{unit};
 			position: absolute; min-width: 6cm;">
@@ -112,6 +112,17 @@ FULL_PAGE_SIZES = ("A4", "Letter")
 
 UNITS = {"Centimeters": "cm", "Inches": "in"}
 
+FONTS = {
+	"Arial": "Arial, sans-serif",
+	"Courier New": "'Courier New', monospace",
+	"Helvetica": "Helvetica, Arial, sans-serif",
+	"Times New Roman": "'Times New Roman', serif",
+	"Verdana": "Verdana, sans-serif",
+}
+
+# The formatdate formats of the Date Format options. System Format passes none.
+DATE_FORMATS = {"MM/DD/YYYY": "mm/dd/yyyy", "Month D, YYYY": "MMMM d, yyyy"}
+
 # Moves the whole print by the offsets of the template.
 PAGE = """<div style="position:relative; left:{horizontal_offset}{unit}; top:{vertical_offset}{unit};">
 {content}</div>
@@ -153,4 +164,21 @@ class CheckLayout:
 			if self.template.cheque_size in FULL_PAGE_SIZES
 			else 0
 		)
-		return CHECK.format(unit=self.unit, **positions)
+		return CHECK.format(
+			unit=self.unit,
+			text_style=self.get_text_style(),
+			date_format=self.get_date_format_argument(),
+			**positions,
+		)
+
+	def get_text_style(self) -> str:
+		style = ""
+		if font := FONTS.get(self.template.font_family):
+			style += f" font-family:{font};"
+		if self.template.font_size:
+			style += f" font-size:{int(self.template.font_size)}pt;"
+		return style
+
+	def get_date_format_argument(self) -> str:
+		date_format = DATE_FORMATS.get(self.template.date_format)
+		return f', "{date_format}"' if date_format else ""

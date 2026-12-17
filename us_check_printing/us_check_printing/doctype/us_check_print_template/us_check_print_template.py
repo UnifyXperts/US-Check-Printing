@@ -33,6 +33,9 @@ class USCheckPrintTemplate(Document):
 		cheque_width: DF.Float
 		date_dist_from_left_edge: DF.Float
 		date_dist_from_top_edge: DF.Float
+		date_format: DF.Literal["System Format", "MM/DD/YYYY", "Month D, YYYY"]
+		font_family: DF.Literal["", "Arial", "Courier New", "Helvetica", "Times New Roman", "Verdana"]
+		font_size: DF.Int
 		has_print_format: DF.Check
 		horizontal_offset: DF.Float
 		payer_name_from_left_edge: DF.Float
