@@ -3,7 +3,7 @@ name = "us_check_printing"
 authors = [
     { name = "UnifyXperts", email = "support@unifyxperts.com"}
 ]
-description = "Printing Style of US Checks"
+description = "Print US checks and their stubs from ERPNext payments, placed to fit your own check paper"
 license = "GPL-3.0-only"
 requires-python = ">=3.14"
 readme = "README.md"

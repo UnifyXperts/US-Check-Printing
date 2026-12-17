@@ -1,6 +1,6 @@
 ### US Check Printing
 
-Printing Style of US Checks
+Print US checks and their stubs from ERPNext payments, placed to fit your own check paper
 
 ### Installation
 
