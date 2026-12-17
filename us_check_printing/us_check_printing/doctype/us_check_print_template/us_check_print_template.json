@@ -55,7 +55,12 @@
   "amount_in_words_format",
   "column_break_amount",
   "show_currency_symbol",
-  "protect_amount"
+  "protect_amount",
+  "payee_address_section",
+  "print_payee_address",
+  "column_break_payee_address",
+  "payee_address_from_top_edge",
+  "payee_address_from_left_edge"
  ],
  "fields": [
   {
@@ -372,11 +377,41 @@
    "label": "Fill Empty Space with Asterisks",
    "default": "0",
    "description": "Prints asterisks before the amount in figures and after the amount in words, so no one can add to the amount."
+  },
+  {
+   "fieldname": "payee_address_section",
+   "fieldtype": "Section Break",
+   "label": "Payee Address"
+  },
+  {
+   "fieldname": "print_payee_address",
+   "fieldtype": "Check",
+   "label": "Print Payee Address",
+   "default": "0",
+   "description": "Prints the payee name and primary address, so the check fits a window envelope."
+  },
+  {
+   "fieldname": "column_break_payee_address",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "payee_address_from_top_edge",
+   "fieldtype": "Float",
+   "label": "Distance from Top Edge",
+   "default": "15.00",
+   "depends_on": "print_payee_address"
+  },
+  {
+   "fieldname": "payee_address_from_left_edge",
+   "fieldtype": "Float",
+   "label": "Distance from Left Edge",
+   "default": "3.00",
+   "depends_on": "print_payee_address"
   }
  ],
  "links": [],
  "max_attachments": 1,
- "modified": "2026-12-17 09:15:55.192642",
+ "modified": "2026-12-17 09:16:45.613190",
  "modified_by": "Administrator",
  "module": "US Check Printing",
  "name": "US Check Print Template",

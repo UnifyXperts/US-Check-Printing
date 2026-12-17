@@ -4,6 +4,7 @@
 """Functions that the check Print Formats call. hooks.py adds them to the Jinja of every print."""
 
 import frappe
+from frappe.contacts.doctype.address.address import get_default_address
 from frappe.utils import escape_html, flt, fmt_money
 from num2words import num2words
 
@@ -30,3 +31,29 @@ def us_check_amount_in_figures(doc, show_currency_symbol: bool = True, protect: 
 	if protect:
 		return symbol + "*" * max(PROTECTED_AMOUNT_LENGTH - len(symbol) - len(number), 0) + number
 	return f"{symbol} {number}".strip()
+
+
+def us_check_payee_address(doc) -> str:
+	"""Return the payee name and primary address as HTML lines, for a window envelope."""
+	lines = [doc.party_name]
+	if address_name := get_default_address(doc.party_type, doc.party):
+		address = frappe.db.get_value(
+			"Address",
+			address_name,
+			["address_line1", "address_line2", "city", "state", "pincode", "country"],
+			as_dict=True,
+		)
+		lines += [address.address_line1, address.address_line2, get_city_line(address)]
+		if address.country and address.country != frappe.get_cached_value("Company", doc.company, "country"):
+			lines.append(address.country)
+	return "<br>".join(escape_html(line) for line in lines if line)
+
+
+def get_city_line(address) -> str:
+	"""Return the US address line City, ST 12345."""
+	line = address.city or ""
+	if address.state:
+		line = f"{line}, {address.state}" if line else address.state
+	if address.pincode:
+		line = f"{line} {address.pincode}".strip()
+	return line

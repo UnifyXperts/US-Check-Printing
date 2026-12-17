@@ -86,10 +86,16 @@ CHECK = """<div style="position: relative; top:{starting_position_from_top_edge}
 		<span style="top:{amt_in_figures_from_top_edge}{unit}; left:{amt_in_figures_from_left_edge}{unit};
 			position: absolute; min-width: 4cm;">
 			{amount_in_figures}
-		</span>
+		</span>{extras}
 	</div>
 </div>
 """
+
+# Parts of the check that the Settings tab turns on. Each takes its own position.
+PAYEE_ADDRESS = """
+		<span style="top:{top}{unit}; left:{left}{unit}; position: absolute; line-height: 1.3;">
+			{{{{ us_check_payee_address(doc) }}}}
+		</span>"""
 
 POSITION_FIELDS = (
 	"cheque_width",
@@ -181,8 +187,19 @@ class CheckLayout:
 			date_format=self.get_date_format_argument(),
 			amount_in_words=self.get_amount_in_words(),
 			amount_in_figures=self.get_amount_in_figures(),
+			extras=self.make_extras(),
 			**positions,
 		)
+
+	def make_extras(self) -> str:
+		extras = ""
+		if self.template.print_payee_address:
+			extras += PAYEE_ADDRESS.format(
+				top=self.template.payee_address_from_top_edge or 0,
+				left=self.template.payee_address_from_left_edge or 0,
+				unit=self.unit,
+			)
+		return extras
 
 	def get_text_style(self) -> str:
 		style = ""

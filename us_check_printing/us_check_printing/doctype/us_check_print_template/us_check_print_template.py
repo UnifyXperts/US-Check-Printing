@@ -39,8 +39,11 @@ class USCheckPrintTemplate(Document):
 		font_size: DF.Int
 		has_print_format: DF.Check
 		horizontal_offset: DF.Float
+		payee_address_from_left_edge: DF.Float
+		payee_address_from_top_edge: DF.Float
 		payer_name_from_left_edge: DF.Float
 		payer_name_from_top_edge: DF.Float
+		print_payee_address: DF.Check
 		protect_amount: DF.Check
 		scanned_cheque: DF.Attach | None
 		show_currency_symbol: DF.Check
