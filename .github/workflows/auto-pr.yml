@@ -1,0 +1,54 @@
+name: Auto PR
+
+on:
+  push:
+    branches:
+      - develop
+
+permissions:
+  contents: read
+  pull-requests: write
+
+jobs:
+  auto-pr:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - name: Create or update PR
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          HEAD: develop
+          BASE: version-16
+        run: |
+          git fetch origin "$BASE"
+          range="origin/$BASE..origin/$HEAD"
+
+          count=$(git rev-list --no-merges --count "$range")
+          [ "$count" -eq 0 ] && { echo "No new commits."; exit 0; }
+
+          # Count conventional-commit types: feat:, fix(scope):, refactor!:
+          summary=$(git log --no-merges --format='%s' "$range" \
+            | grep -oE '^[a-z]+(\([^)]*\))?!?:' \
+            | sed -E 's/(\(.*\))?!?:$//' \
+            | sort | uniq -c | sort -rn \
+            | awk '{printf "%s %s, ", $1, $2}' | sed 's/, $//')
+
+          # Commits without a type prefix
+          typed=$(git log --no-merges --format='%s' "$range" | grep -cE '^[a-z]+(\([^)]*\))?!?:' || true)
+          other=$((count - typed))
+          if [ "$other" -gt 0 ]; then
+            summary="${summary:+$summary, }$other other"
+          fi
+
+          title="$BASE release: $summary"
+          body=$(printf '## Changes\n\n'; git log --no-merges --reverse --format='- %s (%h)' "$range")
+
+          pr=$(gh pr list --head "$HEAD" --base "$BASE" --state open --json number -q '.[0].number')
+          if [ -n "$pr" ]; then
+            gh pr edit "$pr" --title "$title" --body "$body"
+          else
+            gh pr create --head "$HEAD" --base "$BASE" --title "$title" --body "$body"
+          fi
