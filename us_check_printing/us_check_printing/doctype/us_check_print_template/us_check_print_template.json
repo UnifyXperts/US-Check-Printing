@@ -50,7 +50,12 @@
   "font_family",
   "font_size",
   "column_break_text",
-  "date_format"
+  "date_format",
+  "amount_section",
+  "amount_in_words_format",
+  "column_break_amount",
+  "show_currency_symbol",
+  "protect_amount"
  ],
  "fields": [
   {
@@ -336,11 +341,42 @@
    "options": "System Format\nMM/DD/YYYY\nMonth D, YYYY",
    "default": "System Format",
    "description": "The format of the date on the check."
+  },
+  {
+   "fieldname": "amount_section",
+   "fieldtype": "Section Break",
+   "label": "Amount"
+  },
+  {
+   "fieldname": "amount_in_words_format",
+   "fieldtype": "Select",
+   "label": "Amount in Words Format",
+   "options": "System Format\nDollars and xx/100",
+   "default": "System Format",
+   "description": "Dollars and xx/100 writes the amount as a US check does, such as One Thousand Two Hundred Thirty-Seven and 05/100."
+  },
+  {
+   "fieldname": "column_break_amount",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "show_currency_symbol",
+   "fieldtype": "Check",
+   "label": "Show Currency Symbol",
+   "default": "1",
+   "description": "Clear it when the check paper prints the $ sign."
+  },
+  {
+   "fieldname": "protect_amount",
+   "fieldtype": "Check",
+   "label": "Fill Empty Space with Asterisks",
+   "default": "0",
+   "description": "Prints asterisks before the amount in figures and after the amount in words, so no one can add to the amount."
   }
  ],
  "links": [],
  "max_attachments": 1,
- "modified": "2026-12-17 09:14:55.094733",
+ "modified": "2026-12-17 09:15:55.192642",
  "modified_by": "Administrator",
  "module": "US Check Printing",
  "name": "US Check Print Template",

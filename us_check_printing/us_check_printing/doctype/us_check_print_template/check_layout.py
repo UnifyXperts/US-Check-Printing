@@ -81,11 +81,11 @@ CHECK = """<div style="position: relative; top:{starting_position_from_top_edge}
 		<span style="top:{amt_in_words_from_top_edge}{unit}; left:{amt_in_words_from_left_edge}{unit};
 			position: absolute; display: block; width: {amt_in_word_width}{unit};
 			line-height:{amt_in_words_line_spacing}{unit}; word-wrap: break-word;">
-			{{{{ frappe.utils.money_in_words(doc.base_paid_amount or doc.base_received_amount) }}}}
+			{amount_in_words}
 		</span>
 		<span style="top:{amt_in_figures_from_top_edge}{unit}; left:{amt_in_figures_from_left_edge}{unit};
 			position: absolute; min-width: 4cm;">
-			{{{{ doc.get_formatted("base_paid_amount") or doc.get_formatted("base_received_amount") }}}}
+			{amount_in_figures}
 		</span>
 	</div>
 </div>
@@ -119,6 +119,17 @@ FONTS = {
 	"Times New Roman": "'Times New Roman', serif",
 	"Verdana": "Verdana, sans-serif",
 }
+
+AMOUNT_IN_WORDS = {
+	"System Format": "{{ frappe.utils.money_in_words(doc.base_paid_amount or doc.base_received_amount) }}",
+	"Dollars and xx/100": "{{ us_check_amount_in_words(doc.base_paid_amount or doc.base_received_amount) }}",
+}
+
+# Asterisks after the words fill the rest of their last line.
+PROTECTED_WORDS = """<span style="display:flex; align-items:flex-end;">
+				<span>{words}</span>
+				<span style="flex:1 0 0.5cm; overflow:hidden; white-space:nowrap;">{asterisks}</span>
+			</span>"""
 
 # The formatdate formats of the Date Format options. System Format passes none.
 DATE_FORMATS = {"MM/DD/YYYY": "mm/dd/yyyy", "Month D, YYYY": "MMMM d, yyyy"}
@@ -168,6 +179,8 @@ class CheckLayout:
 			unit=self.unit,
 			text_style=self.get_text_style(),
 			date_format=self.get_date_format_argument(),
+			amount_in_words=self.get_amount_in_words(),
+			amount_in_figures=self.get_amount_in_figures(),
 			**positions,
 		)
 
@@ -178,6 +191,18 @@ class CheckLayout:
 		if self.template.font_size:
 			style += f" font-size:{int(self.template.font_size)}pt;"
 		return style
+
+	def get_amount_in_words(self) -> str:
+		words = AMOUNT_IN_WORDS.get(self.template.amount_in_words_format) or AMOUNT_IN_WORDS["System Format"]
+		if not self.template.protect_amount:
+			return words
+		return PROTECTED_WORDS.format(words=words, asterisks="*" * 200)
+
+	def get_amount_in_figures(self) -> str:
+		show_symbol = self.template.show_currency_symbol
+		if show_symbol and not self.template.protect_amount:
+			return '{{ doc.get_formatted("base_paid_amount") or doc.get_formatted("base_received_amount") }}'
+		return f"{{{{ us_check_amount_in_figures(doc, {bool(show_symbol)}, {bool(self.template.protect_amount)}) }}}}"
 
 	def get_date_format_argument(self) -> str:
 		date_format = DATE_FORMATS.get(self.template.date_format)

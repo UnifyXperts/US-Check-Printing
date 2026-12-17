@@ -19,6 +19,7 @@ class USCheckPrintTemplate(Document):
 	if TYPE_CHECKING:
 		from frappe.types import DF
 
+		amount_in_words_format: DF.Literal["System Format", "Dollars and xx/100"]
 		amt_in_figures_from_left_edge: DF.Float
 		amt_in_figures_from_top_edge: DF.Float
 		amt_in_word_width: DF.Float
@@ -40,7 +41,9 @@ class USCheckPrintTemplate(Document):
 		horizontal_offset: DF.Float
 		payer_name_from_left_edge: DF.Float
 		payer_name_from_top_edge: DF.Float
+		protect_amount: DF.Check
 		scanned_cheque: DF.Attach | None
+		show_currency_symbol: DF.Check
 		starting_position_from_top_edge: DF.Float
 		table_1_distance_from_top_edge: DF.Float
 		table_2_distance_from_top_edge: DF.Float

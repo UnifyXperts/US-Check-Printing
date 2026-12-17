@@ -21,6 +21,14 @@ add_to_apps_screen = [
 	}
 ]
 
+# Functions the check Print Formats call
+jinja = {
+	"methods": [
+		"us_check_printing.print_helpers.us_check_amount_in_words",
+		"us_check_printing.print_helpers.us_check_amount_in_figures",
+	]
+}
+
 # Includes in <head>
 # ------------------
 
