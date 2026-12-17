@@ -33,6 +33,7 @@ def after_install():
 
 def before_uninstall():
 	remove_from_accounting_sidebar()
+	delete_check_print_formats()
 
 
 def add_to_accounting_sidebar():
@@ -59,6 +60,24 @@ def remove_from_accounting_sidebar():
 	# The site layer may exist only for this link. A layer that a person arranged holds more.
 	drop_layers_saying_nothing([layer.name for layer in layers if not layer.user])
 	forget_layers(layers)
+
+
+def delete_check_print_formats():
+	"""Delete the Print Formats that the templates made.
+
+	They call this app's print functions, so printing with them fails once the app is gone.
+	"""
+	templates = frappe.get_all(TEMPLATE_DOCTYPE, filters={"has_print_format": 1}, pluck="name")
+	if not templates:
+		return
+
+	print_formats = frappe.get_all(
+		"Print Format",
+		filters={"name": ["in", templates], "doc_type": "Payment Entry", "standard": "No"},
+		pluck="name",
+	)
+	for name in print_formats:
+		frappe.delete_doc("Print Format", name, ignore_permissions=True, force=True)
 
 
 def get_layers_holding_the_templates() -> list[frappe._dict]:
