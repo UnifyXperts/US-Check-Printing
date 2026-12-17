@@ -60,7 +60,14 @@
   "print_payee_address",
   "column_break_payee_address",
   "payee_address_from_top_edge",
-  "payee_address_from_left_edge"
+  "payee_address_from_left_edge",
+  "memo_section",
+  "print_memo",
+  "memo_source",
+  "column_break_memo",
+  "memo_from_top_edge",
+  "memo_from_left_edge",
+  "memo_width"
  ],
  "fields": [
   {
@@ -407,11 +414,57 @@
    "label": "Distance from Left Edge",
    "default": "3.00",
    "depends_on": "print_payee_address"
+  },
+  {
+   "fieldname": "memo_section",
+   "fieldtype": "Section Break",
+   "label": "Memo"
+  },
+  {
+   "fieldname": "print_memo",
+   "fieldtype": "Check",
+   "label": "Print Memo",
+   "default": "0",
+   "description": "Prints one memo line on the check. Text longer than the width ends in an ellipsis."
+  },
+  {
+   "fieldname": "memo_source",
+   "fieldtype": "Select",
+   "label": "Memo Text",
+   "options": "Supplier Invoice Numbers\nRemarks",
+   "default": "Supplier Invoice Numbers",
+   "depends_on": "print_memo",
+   "description": "Supplier Invoice Numbers prints the supplier's own numbers of the invoices the check pays. Remarks prints the Remarks of the Payment Entry."
+  },
+  {
+   "fieldname": "column_break_memo",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "memo_from_top_edge",
+   "fieldtype": "Float",
+   "label": "Distance from Top Edge",
+   "default": "16.00",
+   "depends_on": "print_memo"
+  },
+  {
+   "fieldname": "memo_from_left_edge",
+   "fieldtype": "Float",
+   "label": "Distance from Left Edge",
+   "default": "3.00",
+   "depends_on": "print_memo"
+  },
+  {
+   "fieldname": "memo_width",
+   "fieldtype": "Float",
+   "label": "Width",
+   "default": "8.00",
+   "depends_on": "print_memo"
   }
  ],
  "links": [],
  "max_attachments": 1,
- "modified": "2026-12-17 09:16:45.613190",
+ "modified": "2026-12-17 09:17:23.908028",
  "modified_by": "Administrator",
  "module": "US Check Printing",
  "name": "US Check Print Template",

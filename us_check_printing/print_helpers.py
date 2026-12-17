@@ -49,6 +49,14 @@ def us_check_payee_address(doc) -> str:
 	return "<br>".join(escape_html(line) for line in lines if line)
 
 
+def us_check_memo(doc, source: str) -> str:
+	"""Return the memo line: the supplier invoice numbers the check pays, or the payment remarks."""
+	if source == "Remarks":
+		return escape_html(doc.remarks or "")
+	invoice_numbers = dict.fromkeys(row.bill_no for row in doc.references if row.bill_no)
+	return escape_html(", ".join(invoice_numbers))
+
+
 def get_city_line(address) -> str:
 	"""Return the US address line City, ST 12345."""
 	line = address.city or ""

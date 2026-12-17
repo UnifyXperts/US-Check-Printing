@@ -97,6 +97,14 @@ PAYEE_ADDRESS = """
 			{{{{ us_check_payee_address(doc) }}}}
 		</span>"""
 
+MEMO = """
+		<span style="top:{top}{unit}; left:{left}{unit}; width:{width}{unit}; position: absolute;
+			white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">
+			{{{{ us_check_memo(doc, "{source}") }}}}
+		</span>"""
+
+MEMO_SOURCES = ("Supplier Invoice Numbers", "Remarks")
+
 POSITION_FIELDS = (
 	"cheque_width",
 	"cheque_height",
@@ -197,6 +205,16 @@ class CheckLayout:
 			extras += PAYEE_ADDRESS.format(
 				top=self.template.payee_address_from_top_edge or 0,
 				left=self.template.payee_address_from_left_edge or 0,
+				unit=self.unit,
+			)
+		if self.template.print_memo:
+			extras += MEMO.format(
+				top=self.template.memo_from_top_edge or 0,
+				left=self.template.memo_from_left_edge or 0,
+				width=self.template.memo_width or 0,
+				source=self.template.memo_source
+				if self.template.memo_source in MEMO_SOURCES
+				else MEMO_SOURCES[0],
 				unit=self.unit,
 			)
 		return extras

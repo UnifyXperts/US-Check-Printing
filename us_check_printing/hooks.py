@@ -27,6 +27,7 @@ jinja = {
 		"us_check_printing.print_helpers.us_check_amount_in_words",
 		"us_check_printing.print_helpers.us_check_amount_in_figures",
 		"us_check_printing.print_helpers.us_check_payee_address",
+		"us_check_printing.print_helpers.us_check_memo",
 	]
 }
 
