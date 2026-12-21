@@ -64,6 +64,27 @@ class TestCheckLayout(IntegrationTestCase):
 		self.assertIn("width:8.5in;", html)
 		self.assertNotIn("8.5cm", html)
 
+	def test_fields_near_the_right_edge_keep_the_page_width(self):
+		html = make_print_format_html(make_template(cheque_width=21.59, check_ref_dist_from_left_edge=18.85))
+
+		self.assertIn("left:18.85cm;", html)
+		self.assertNotIn("min-width", html)
+
+	def test_check_number_prints_on_the_check_by_default(self):
+		html = make_print_format_html(make_template(check_ref_dist_from_left_edge=18.85))
+
+		self.assertIn("left:18.85cm;", html)
+		self.assertEqual(html.count("{{ check.check_number }}"), 2)
+
+	def test_check_number_off_prints_it_on_the_last_stub_only(self):
+		html = make_print_format_html(
+			make_template(print_check_number=0, check_ref_dist_from_left_edge=18.85)
+		)
+
+		self.assertNotIn("left:18.85cm;", html)
+		self.assertEqual(html.count("{{ check.check_number }}"), 1)
+		self.assertIn("Check Number:", html)
+
 	def test_font_applies_to_the_check_and_the_stubs(self):
 		html = make_print_format_html(make_template(font_family="Courier New", font_size=11))
 
