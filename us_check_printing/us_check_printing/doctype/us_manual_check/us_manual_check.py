@@ -28,7 +28,7 @@ class USManualCheck(Document):
 			account, company = frappe.db.get_value("Bank Account", self.bank_account, ["account", "company"])
 			self.company = company or self.company
 			self.bank_line = self.bank_line or get_bank_line(account, self.bank_account)
-		self.company = self.company or frappe.defaults.get_user_default("Company")
+		self.company = self.company or get_default_company()
 		if self.company:
 			self.currency = frappe.get_cached_value("Company", self.company, "default_currency")
 
@@ -60,6 +60,15 @@ class USManualCheck(Document):
 		# The body holds only numbers and the app's own text. See CheckLayout.
 		body = CheckLayout(template).make_body()
 		return PAGE_STYLE + frappe.render_template(body, {"check": values})  # nosemgrep
+
+
+def get_default_company() -> str | None:
+	"""Return the user's default company, else the site's, else the only company."""
+	company = frappe.defaults.get_user_default("Company") or frappe.defaults.get_global_default("company")
+	if company:
+		return company
+	companies = frappe.get_all("Company", pluck="name", limit=2)
+	return companies[0] if len(companies) == 1 else None
 
 
 @frappe.whitelist(methods=["GET"])
