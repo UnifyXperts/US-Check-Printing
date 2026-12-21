@@ -18,11 +18,7 @@ code_only_modules = {"US Check Printing": ["Accounts"]}
 # Functions the check Print Formats call
 jinja = {
 	"methods": [
-		"us_check_printing.print_helpers.us_check_amount_in_words",
-		"us_check_printing.print_helpers.us_check_amount_in_figures",
-		"us_check_printing.print_helpers.us_check_payee_address",
-		"us_check_printing.print_helpers.us_check_memo",
-		"us_check_printing.print_helpers.us_check_reference_dates",
+		"us_check_printing.check_values.us_check_values",
 	]
 }
 
