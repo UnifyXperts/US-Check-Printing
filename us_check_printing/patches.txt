@@ -6,3 +6,4 @@
 # Patches added in this section will be executed after doctypes are migrated
 us_check_printing.patches.add_templates_to_accounting_sidebar
 us_check_printing.patches.rebuild_check_print_formats
+us_check_printing.patches.add_manual_check_to_accounting_sidebar
