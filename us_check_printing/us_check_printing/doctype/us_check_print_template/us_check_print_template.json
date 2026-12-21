@@ -56,6 +56,8 @@
   "column_break_amount",
   "show_currency_symbol",
   "protect_amount",
+  "check_number_section",
+  "print_check_number",
   "payee_address_section",
   "print_payee_address",
   "column_break_payee_address",
@@ -146,7 +148,8 @@
   {
    "fieldname": "column_break_5",
    "fieldtype": "Column Break",
-   "label": "Check Number"
+   "label": "Check Number",
+   "depends_on": "print_check_number"
   },
   {
    "fieldname": "date_and_payer_settings",
@@ -250,14 +253,16 @@
    "fieldname": "check_ref_dist_from_top_edge",
    "fieldtype": "Float",
    "label": "Distance from Top Edge",
-   "precision": "2"
+   "precision": "2",
+   "depends_on": "print_check_number"
   },
   {
    "default": "16.00",
    "fieldname": "check_ref_dist_from_left_edge",
    "fieldtype": "Float",
    "label": "Distance from Left Edge",
-   "precision": "2"
+   "precision": "2",
+   "depends_on": "print_check_number"
   },
   {
    "fieldname": "date_settings_column",
@@ -395,6 +400,18 @@
    "label": "Fill Empty Space with Asterisks",
    "default": "0",
    "description": "Prints asterisks before the amount in figures and after the amount in words, so no one can add to the amount."
+  },
+  {
+   "fieldname": "check_number_section",
+   "fieldtype": "Section Break",
+   "label": "Check Number"
+  },
+  {
+   "fieldname": "print_check_number",
+   "fieldtype": "Check",
+   "label": "Print Check Number on the Check",
+   "default": "1",
+   "description": "Turn this off for check stock that has the check number printed on it. The last stub prints the check number either way."
   },
   {
    "fieldname": "payee_address_section",
@@ -544,7 +561,7 @@
  ],
  "links": [],
  "max_attachments": 1,
- "modified": "2026-12-21 12:00:00.000000",
+ "modified": "2026-12-21 16:00:00.000000",
  "modified_by": "Administrator",
  "module": "US Check Printing",
  "name": "US Check Print Template",
