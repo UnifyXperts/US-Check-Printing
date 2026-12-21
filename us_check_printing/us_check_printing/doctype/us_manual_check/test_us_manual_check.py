@@ -9,6 +9,9 @@ from frappe.tests import IntegrationTestCase
 from us_check_printing.us_check_printing.doctype.us_check_print_template.test_check_layout import (
 	make_company,
 )
+from us_check_printing.us_check_printing.doctype.us_manual_check.us_manual_check import (
+	get_default_company,
+)
 from us_check_printing.us_check_printing.page.manual_check.manual_check import (
 	get_setup,
 	preview_check,
@@ -57,14 +60,14 @@ class TestUSManualCheck(IntegrationTestCase):
 		)
 
 	def test_print_saves_and_submits_the_check(self):
-		frappe.defaults.set_user_default("Company", self.company)
-		# A site can rank another default company higher, so the check takes whichever wins.
-		company = frappe.defaults.get_user_default("Company")
+		frappe.db.set_default("company", self.company)
+		company = get_default_company()
 
 		result = print_check(json.dumps(self.make_values(check_number="9001")))
 
 		check = frappe.get_doc("US Manual Check", result["name"])
 		self.assertEqual(check.docstatus, 1)
+		self.assertTrue(company)
 		self.assertEqual(check.company, company)
 		self.assertEqual(check.references[0].reference, "INV89972")
 		self.assertIn("JVR Industries", result["html"])
