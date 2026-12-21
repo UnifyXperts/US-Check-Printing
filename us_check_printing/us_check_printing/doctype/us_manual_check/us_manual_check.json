@@ -1,0 +1,190 @@
+{
+ "actions": [],
+ "creation": "2026-12-21 12:00:00.000000",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "check_template",
+  "bank_account",
+  "bank_line",
+  "company",
+  "column_break_check",
+  "check_number",
+  "check_date",
+  "amount",
+  "currency",
+  "payee_section",
+  "payee",
+  "memo",
+  "column_break_payee",
+  "payee_address",
+  "stub_section",
+  "references",
+  "amended_from"
+ ],
+ "fields": [
+  {
+   "fieldname": "check_template",
+   "fieldtype": "Link",
+   "label": "Check Template",
+   "options": "US Check Print Template",
+   "reqd": 1,
+   "in_list_view": 1,
+   "description": "The check paper and positions to print with."
+  },
+  {
+   "fieldname": "bank_account",
+   "fieldtype": "Link",
+   "label": "Bank Account",
+   "options": "Bank Account",
+   "description": "The bank account the check draws on. It fills the bank line and the company."
+  },
+  {
+   "fieldname": "bank_line",
+   "fieldtype": "Data",
+   "label": "Bank Line",
+   "description": "Prints on each stub, such as 1000 Arvest Business Checking (8338)."
+  },
+  {
+   "fieldname": "company",
+   "fieldtype": "Link",
+   "label": "Company",
+   "options": "Company",
+   "reqd": 1,
+   "read_only": 1
+  },
+  {
+   "fieldname": "column_break_check",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "check_number",
+   "fieldtype": "Data",
+   "label": "Check Number",
+   "reqd": 1,
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "search_index": 1
+  },
+  {
+   "fieldname": "check_date",
+   "fieldtype": "Date",
+   "label": "Check Date",
+   "reqd": 1,
+   "default": "Today",
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "amount",
+   "fieldtype": "Currency",
+   "label": "Amount",
+   "options": "currency",
+   "reqd": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "currency",
+   "fieldtype": "Link",
+   "label": "Currency",
+   "options": "Currency",
+   "read_only": 1,
+   "hidden": 1
+  },
+  {
+   "fieldname": "payee_section",
+   "fieldtype": "Section Break",
+   "label": "Payee"
+  },
+  {
+   "fieldname": "payee",
+   "fieldtype": "Data",
+   "label": "Payee",
+   "reqd": 1,
+   "in_list_view": 1,
+   "in_standard_filter": 1
+  },
+  {
+   "fieldname": "memo",
+   "fieldtype": "Data",
+   "label": "Memo"
+  },
+  {
+   "fieldname": "column_break_payee",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "payee_address",
+   "fieldtype": "Small Text",
+   "label": "Payee Address",
+   "description": "One line each, such as 100 W. Drullard Ave. and Lancaster, NY 14086. The payee name prints above it."
+  },
+  {
+   "fieldname": "stub_section",
+   "fieldtype": "Section Break",
+   "label": "Stub"
+  },
+  {
+   "fieldname": "references",
+   "fieldtype": "Table",
+   "label": "Paid Documents",
+   "options": "US Manual Check Reference"
+  },
+  {
+   "fieldname": "amended_from",
+   "fieldtype": "Link",
+   "label": "Amended From",
+   "options": "US Manual Check",
+   "read_only": 1,
+   "no_copy": 1,
+   "print_hide": 1
+  }
+ ],
+ "links": [],
+ "modified": "2026-12-21 12:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "US Check Printing",
+ "name": "US Manual Check",
+ "owner": "Administrator",
+ "sort_field": "creation",
+ "sort_order": "DESC",
+ "states": [],
+ "autoname": "format:MCHK-{#####}",
+ "naming_rule": "Expression",
+ "is_submittable": 1,
+ "track_changes": 1,
+ "title_field": "payee",
+ "show_title_field_in_link": 0,
+ "description": "A check printed by hand from the Manual Check page. Each print is submitted here, so the printed checks have a record.",
+ "permissions": [
+  {
+   "role": "Manual Check User",
+   "read": 1,
+   "print": 1,
+   "report": 1,
+   "export": 1,
+   "create": 1,
+   "write": 1,
+   "submit": 1
+  },
+  {
+   "role": "System Manager",
+   "read": 1,
+   "print": 1,
+   "report": 1,
+   "export": 1,
+   "create": 1,
+   "write": 1,
+   "submit": 1,
+   "cancel": 1,
+   "delete": 1
+  },
+  {
+   "role": "Accounts Manager",
+   "read": 1,
+   "print": 1,
+   "report": 1,
+   "export": 1,
+   "cancel": 1
+  }
+ ]
+}

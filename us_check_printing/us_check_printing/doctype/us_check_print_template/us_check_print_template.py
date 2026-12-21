@@ -1,20 +1,21 @@
 # Copyright (c) 2026, UnifyXperts and contributors
 # For license information, please see license.txt
 
-import re
+import json
 
 import frappe
 from frappe import _
 from frappe.model.document import Document
 from frappe.utils import flt
 
+from us_check_printing.check_values import CheckValues, get_value_options
 from us_check_printing.us_check_printing.doctype.us_check_print_template.check_layout import (
+	SIGNATURE_URL,
+	CheckLayout,
 	make_print_format_html,
 )
 
 CM_PER_INCH = 2.54
-
-SIGNATURE_URL = re.compile(r"/private/files/[^\"'<>{}%]+")
 
 
 class USCheckPrintTemplate(Document):
@@ -26,7 +27,7 @@ class USCheckPrintTemplate(Document):
 	if TYPE_CHECKING:
 		from frappe.types import DF
 
-		amount_in_words_format: DF.Literal["System Format", "Dollars and xx/100"]
+		amount_in_words_format: DF.Literal["System Format", "Dollars and xx/100", "Capitals and xx/100"]
 		amt_in_figures_from_left_edge: DF.Float
 		amt_in_figures_from_top_edge: DF.Float
 		amt_in_word_width: DF.Float
@@ -64,8 +65,8 @@ class USCheckPrintTemplate(Document):
 		signature_from_top_edge: DF.Float
 		signature_width: DF.Float
 		starting_position_from_top_edge: DF.Float
+		stub_footer_from_top: DF.Float
 		stub_reference: DF.Literal["Document Name", "Supplier Invoice No"]
-		stub_shows_invoice_total: DF.Check
 		stubs: DF.Literal["Above and Below", "Above", "Below", "None"]
 		table_1_distance_from_top_edge: DF.Float
 		table_2_distance_from_top_edge: DF.Float
@@ -129,6 +130,20 @@ def create_or_update_cheque_print_format(template_name: str):
 	cheque_print = frappe.get_doc("US Check Print Template", template_name).update_print_format()
 	frappe.db.set_value("US Check Print Template", template_name, "has_print_format", 1)
 	return cheque_print
+
+
+@frappe.whitelist(methods=["POST"])
+def get_preview_html(template: str) -> str:
+	"""Return the check as the template prints it, with sample values. It takes the unsaved form."""
+	frappe.has_permission("US Check Print Template", "read", throw=True)
+	values = json.loads(template)
+	if not isinstance(values, dict):
+		frappe.throw(_("The template values are not valid."), title=_("Invalid Template"))
+
+	doc = frappe.get_doc({**values, "doctype": "US Check Print Template"})
+	sample = CheckValues(get_value_options(doc)).make_sample()
+	# The body holds only numbers and the app's own text, whatever the form sends. See CheckLayout.
+	return frappe.render_template(CheckLayout(doc).make_body(), {"check": sample})  # nosemgrep
 
 
 def get_print_format(name: str):

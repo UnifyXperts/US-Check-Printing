@@ -18,11 +18,7 @@ code_only_modules = {"US Check Printing": ["Accounts"]}
 # Functions the check Print Formats call
 jinja = {
 	"methods": [
-		"us_check_printing.print_helpers.us_check_amount_in_words",
-		"us_check_printing.print_helpers.us_check_amount_in_figures",
-		"us_check_printing.print_helpers.us_check_payee_address",
-		"us_check_printing.print_helpers.us_check_memo",
-		"us_check_printing.print_helpers.us_check_reference_dates",
+		"us_check_printing.check_values.us_check_values",
 	]
 }
 
@@ -31,7 +27,7 @@ jinja = {
 
 # include js, css files in header of desk.html
 # app_include_css = "/assets/us_check_printing/css/us_check_printing.css"
-# app_include_js = "/assets/us_check_printing/js/us_check_printing.js"
+app_include_js = "/assets/us_check_printing/js/print_check.js"
 
 # include js, css files in header of web template
 # web_include_css = "/assets/us_check_printing/css/us_check_printing.css"

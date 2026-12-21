@@ -25,6 +25,7 @@
 	},
 	"root": true,
 	"globals": {
+		"us_check_printing": true,
 		"frappe": true,
 		"Vue": true,
 		"SetVueGlobals": true,

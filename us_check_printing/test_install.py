@@ -5,6 +5,7 @@ import frappe
 from frappe.tests import IntegrationTestCase
 
 from us_check_printing.install import (
+	MANUAL_CHECK_PAGE,
 	TEMPLATE_DOCTYPE,
 	add_to_accounting_sidebar,
 	delete_check_print_formats,
@@ -27,12 +28,16 @@ class TestInstall(IntegrationTestCase):
 		self.assertEqual(len(rows), 1)
 		self.assertEqual((rows[0].item_type, rows[0].child, rows[0].added), ("DocType", 1, 1))
 		self.assertEqual(frappe.db.get_value("Custom Sidebar", rows[0].parent, "module"), "Accounts")
+		pages = sidebar_rows(MANUAL_CHECK_PAGE)
+		self.assertEqual(len(pages), 1)
+		self.assertEqual(pages[0].item_type, "Page")
 
 	def test_uninstall_removes_the_templates_from_the_sidebar(self):
 		add_to_accounting_sidebar()
 		remove_from_accounting_sidebar()
 
 		self.assertEqual(sidebar_rows(), [])
+		self.assertEqual(sidebar_rows(MANUAL_CHECK_PAGE), [])
 
 	def test_uninstall_deletes_the_check_print_formats_only(self):
 		template = frappe.get_doc(
@@ -64,9 +69,9 @@ class TestInstall(IntegrationTestCase):
 		)
 
 
-def sidebar_rows() -> list[frappe._dict]:
+def sidebar_rows(link_to: str = TEMPLATE_DOCTYPE) -> list[frappe._dict]:
 	return frappe.get_all(
 		"Sidebar Item",
-		filters={"parenttype": "Custom Sidebar", "link_to": TEMPLATE_DOCTYPE},
+		filters={"parenttype": "Custom Sidebar", "link_to": link_to},
 		fields=["parent", "item_type", "child", "added"],
 	)

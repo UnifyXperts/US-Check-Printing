@@ -1,0 +1,26 @@
+{
+ "content": null,
+ "creation": "2026-12-21 12:00:00.000000",
+ "docstatus": 0,
+ "doctype": "Page",
+ "idx": 0,
+ "modified": "2026-12-21 12:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "US Check Printing",
+ "name": "manual-check",
+ "owner": "Administrator",
+ "page_name": "manual-check",
+ "roles": [
+  {
+   "role": "Manual Check User"
+  },
+  {
+   "role": "System Manager"
+  }
+ ],
+ "script": null,
+ "standard": "Yes",
+ "style": null,
+ "system_page": 0,
+ "title": "Manual Check"
+}

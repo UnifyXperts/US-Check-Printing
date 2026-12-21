@@ -114,17 +114,14 @@ class IntegrationTestUSCheckPrintTemplate(IntegrationTestCase):
 		self.assertEqual(frappe.db.get_value("Print Format", name, "html"), "<p>Sales Invoice layout</p>")
 		self.assertEqual(frappe.db.get_value("US Check Print Template", name, "has_print_format"), 0)
 
-	def test_stub_formats_amounts_and_dates(self):
+	def test_print_format_prints_the_remittance_stub_above_and_below(self):
 		template = self.make_template("_Test Bank For Cheque Printing Stub")
 		html = create_or_update_cheque_print_format(template.name).html
 
-		self.assertIn('row.get_formatted("allocated_amount", doc)', html)
-		self.assertIn('doc.get_formatted("total_allocated_amount")', html)
-		self.assertIn('doc.get_formatted("paid_amount")', html)
-		self.assertIn("reference_dates.get((row.reference_doctype, row.reference_name)", html)
-		self.assertNotIn("row.allocated_amount or", html)
-		# The stub prints above and below the check.
-		self.assertEqual(html.count("<b>Check Amount</b>"), 2)
+		self.assertIn("us_check_values(doc, ", html)
+		self.assertEqual(html.count("{{ check.check_amount }}"), 2)
+		self.assertEqual(html.count("{{ check.bank_line }}"), 2)
+		self.assertEqual(html.count("Check Number:"), 1)
 
 	def test_saving_the_template_updates_its_print_format(self):
 		template = self.make_template("_Test Bank For Cheque Printing Save")

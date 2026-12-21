@@ -78,7 +78,7 @@
   "stubs",
   "column_break_stub",
   "stub_reference",
-  "stub_shows_invoice_total"
+  "stub_footer_from_top"
  ],
  "fields": [
   {
@@ -374,9 +374,9 @@
    "fieldname": "amount_in_words_format",
    "fieldtype": "Select",
    "label": "Amount in Words Format",
-   "options": "System Format\nDollars and xx/100",
+   "options": "System Format\nDollars and xx/100\nCapitals and xx/100",
    "default": "System Format",
-   "description": "Dollars and xx/100 writes the amount as a US check does, such as One Thousand Two Hundred Thirty-Seven and 05/100."
+   "description": "Dollars and xx/100 writes One Thousand Two Hundred Thirty-Seven and 05/100. Capitals and xx/100 writes ONE THOUSAND TWO HUNDRED THIRTY SEVEN AND 05/100."
   },
   {
    "fieldname": "column_break_amount",
@@ -519,7 +519,7 @@
    "label": "Print Stubs",
    "options": "Above and Below\nAbove\nBelow\nNone",
    "default": "Above and Below",
-   "description": "The stub lists the invoices the check pays. Pick where it prints, to fit your check paper."
+   "description": "The stub lists the documents the check pays, the check amount and the bank line. Pick where it prints, to fit your check paper. The last stub also prints the check number."
   },
   {
    "fieldname": "column_break_stub",
@@ -534,16 +534,17 @@
    "description": "Supplier Invoice No shows the supplier's own invoice number, so the payee can match the payment. It falls back to the document name."
   },
   {
-   "fieldname": "stub_shows_invoice_total",
-   "fieldtype": "Check",
-   "label": "Show Invoice Total in Amount Column",
-   "default": "0",
-   "description": "The Amount column shows the invoice total and Net Amount shows the amount paid. Clear it to show the amount paid in both."
+   "fieldname": "stub_footer_from_top",
+   "fieldtype": "Float",
+   "label": "Bank Line Distance from Stub Top",
+   "default": "7.70",
+   "precision": "2",
+   "description": "The bank line, such as 1000 Arvest Business Checking (8338), prints this far below the top of each stub. It shows the paid-from account number and name, and the last 4 digits of the Bank Account."
   }
  ],
  "links": [],
  "max_attachments": 1,
- "modified": "2026-12-17 14:20:55.728713",
+ "modified": "2026-12-21 12:00:00.000000",
  "modified_by": "Administrator",
  "module": "US Check Printing",
  "name": "US Check Print Template",
@@ -580,6 +581,11 @@
    "read": 1,
    "report": 1,
    "role": "Accounts User"
+  },
+  {
+   "print": 1,
+   "read": 1,
+   "role": "Manual Check User"
   }
  ],
  "row_format": "Dynamic",
