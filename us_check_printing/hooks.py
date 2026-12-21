@@ -27,7 +27,7 @@ jinja = {
 
 # include js, css files in header of desk.html
 # app_include_css = "/assets/us_check_printing/css/us_check_printing.css"
-# app_include_js = "/assets/us_check_printing/js/us_check_printing.js"
+app_include_js = "/assets/us_check_printing/js/print_check.js"
 
 # include js, css files in header of web template
 # web_include_css = "/assets/us_check_printing/css/us_check_printing.css"
