@@ -55,6 +55,7 @@ class USCheckPrintTemplate(Document):
 		payee_address_from_top_edge: DF.Float
 		payer_name_from_left_edge: DF.Float
 		payer_name_from_top_edge: DF.Float
+		print_check_number: DF.Check
 		print_memo: DF.Check
 		print_payee_address: DF.Check
 		protect_amount: DF.Check

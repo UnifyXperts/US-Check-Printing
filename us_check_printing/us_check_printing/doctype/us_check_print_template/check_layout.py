@@ -81,11 +81,7 @@ CHECK = """<div style="position: relative; top:{starting_position_from_top_edge}
 		<span style="top:{date_dist_from_top_edge}{unit}; left:{date_dist_from_left_edge}{unit}; position: absolute;">
 			{{{{ check.date }}}}
 		</span>
-		<span style="top:{check_ref_dist_from_top_edge}{unit}; left:{check_ref_dist_from_left_edge}{unit};
-			position: absolute; white-space: nowrap;">
-			{{{{ check.check_number }}}}
-		</span>
-		<span style="top:{payer_name_from_top_edge}{unit}; left:{payer_name_from_left_edge}{unit};
+{check_number}		<span style="top:{payer_name_from_top_edge}{unit}; left:{payer_name_from_left_edge}{unit};
 			position: absolute; white-space: nowrap;">
 			{{{{ check.payee }}}}
 		</span>
@@ -100,6 +96,13 @@ CHECK = """<div style="position: relative; top:{starting_position_from_top_edge}
 		</span>{extras}
 	</div>
 </div>
+"""
+
+# The check number. Check stock with the number printed on it needs none, so the Settings tab turns
+# it off. The last stub prints the check number either way.
+CHECK_NUMBER = """		<span style="top:{top}{unit}; left:{left}{unit}; position: absolute; white-space: nowrap;">
+			{{{{ check.check_number }}}}
+		</span>
 """
 
 # Parts of the check that the Settings tab turns on. Each takes its own position.
@@ -124,8 +127,6 @@ POSITION_FIELDS = (
 	"cheque_height",
 	"date_dist_from_top_edge",
 	"date_dist_from_left_edge",
-	"check_ref_dist_from_top_edge",
-	"check_ref_dist_from_left_edge",
 	"payer_name_from_top_edge",
 	"payer_name_from_left_edge",
 	"amt_in_words_from_top_edge",
@@ -221,9 +222,19 @@ class CheckLayout:
 		)
 		return CHECK.format(
 			unit=self.unit,
+			check_number=self.make_check_number(),
 			amount_in_words=self.get_amount_in_words(),
 			extras=self.make_extras(),
 			**positions,
+		)
+
+	def make_check_number(self) -> str:
+		if not self.template.print_check_number:
+			return ""
+		return CHECK_NUMBER.format(
+			top=self.distance("check_ref_dist_from_top_edge"),
+			left=self.distance("check_ref_dist_from_left_edge"),
+			unit=self.unit,
 		)
 
 	def make_extras(self) -> str:

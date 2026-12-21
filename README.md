@@ -48,6 +48,7 @@ The **Layout** tab holds the positions of the check fields and the stubs. The **
 | Alignment | Unit, Horizontal Offset, Vertical Offset |
 | Text | Font, Font Size, Date Format |
 | Amount | Amount in Words Format, Show Currency Symbol, Fill Empty Space with Asterisks |
+| Check Number | Print Check Number on the Check. Turn it off for check stock with the number printed on it. The last stub prints the check number either way. |
 | Payee Address | Print Payee Address, and its position |
 | Memo | Print Memo, Memo Text (supplier invoice numbers or remarks), and its position |
 | Signature | Signature image, and its position and width |
