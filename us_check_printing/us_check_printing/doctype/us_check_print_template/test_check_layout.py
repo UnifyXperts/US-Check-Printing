@@ -242,7 +242,9 @@ class TestPrintHelpers(IntegrationTestCase):
 		self.assertEqual(get_payee_address_lines("Supplier", None, None), [])
 
 	def test_bank_line(self):
-		account = frappe.get_all("Account", filters={"is_group": 0}, pluck="name", limit=1)[0]
+		account = frappe.get_all(
+			"Account", filters={"is_group": 0, "company": make_company()}, pluck="name", limit=1
+		)[0]
 		frappe.db.set_value("Account", account, "account_number", "1000")
 		name = frappe.get_cached_value("Account", account, "account_name")
 
@@ -262,6 +264,22 @@ def make_template(bank_name="_Test Bank For Check Layout", **values):
 	template = frappe.new_doc("US Check Print Template")
 	template.update({"bank_name": bank_name, "cheque_size": "Regular", **values})
 	return template
+
+
+def make_company() -> str:
+	"""Return a US test company with its chart of accounts. A fresh test site has no company."""
+	name = "_Test Check Company"
+	if not frappe.db.exists("Company", name):
+		frappe.get_doc(
+			{
+				"doctype": "Company",
+				"company_name": name,
+				"abbr": "_TCC",
+				"default_currency": "USD",
+				"country": "United States",
+			}
+		).insert()
+	return name
 
 
 def make_supplier() -> str:

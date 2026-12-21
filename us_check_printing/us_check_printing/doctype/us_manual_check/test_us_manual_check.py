@@ -6,6 +6,9 @@ import json
 import frappe
 from frappe.tests import IntegrationTestCase
 
+from us_check_printing.us_check_printing.doctype.us_check_print_template.test_check_layout import (
+	make_company,
+)
 from us_check_printing.us_check_printing.page.manual_check.manual_check import (
 	get_setup,
 	preview_check,
@@ -14,7 +17,8 @@ from us_check_printing.us_check_printing.page.manual_check.manual_check import (
 
 TEMPLATE = "_Test Bank For Manual Check"
 
-# The tests use the site's own company and no bank account, so they need no test records of these.
+# The tests make their own company and use no bank account. The test records of these also make
+# suppliers, which some sites refuse.
 IGNORE_TEST_RECORD_DEPENDENCIES = ["Bank Account", "Company", "Currency"]
 
 
@@ -24,7 +28,7 @@ class TestUSManualCheck(IntegrationTestCase):
 			frappe.get_doc(
 				{"doctype": "US Check Print Template", "bank_name": TEMPLATE, "cheque_size": "Letter"}
 			).insert()
-		self.company = frappe.get_all("Company", pluck="name", limit=1)[0]
+		self.company = make_company()
 
 	def make_values(self, **values) -> dict:
 		return {
@@ -54,12 +58,14 @@ class TestUSManualCheck(IntegrationTestCase):
 
 	def test_print_saves_and_submits_the_check(self):
 		frappe.defaults.set_user_default("Company", self.company)
+		# A site can rank another default company higher, so the check takes whichever wins.
+		company = frappe.defaults.get_user_default("Company")
 
 		result = print_check(json.dumps(self.make_values(check_number="9001")))
 
 		check = frappe.get_doc("US Manual Check", result["name"])
 		self.assertEqual(check.docstatus, 1)
-		self.assertEqual(check.company, self.company)
+		self.assertEqual(check.company, company)
 		self.assertEqual(check.references[0].reference, "INV89972")
 		self.assertIn("JVR Industries", result["html"])
 		self.assertIn("1000 Arvest Business Checking (8338)", result["html"])
