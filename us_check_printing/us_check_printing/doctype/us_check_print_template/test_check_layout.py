@@ -1,33 +1,59 @@
 # Copyright (c) 2026, UnifyXperts and Contributors
 # See license.txt
 
+import json
+
 import frappe
 from frappe.tests import IntegrationTestCase
 
+from us_check_printing.check_values import CheckValues, get_value_options
 from us_check_printing.print_helpers import (
-	us_check_amount_in_figures,
+	amount_in_capitals,
+	amount_in_figures,
+	get_bank_line,
+	get_payee_address_lines,
+	get_reference_dates,
 	us_check_amount_in_words,
-	us_check_memo,
-	us_check_payee_address,
-	us_check_reference_dates,
 )
 from us_check_printing.us_check_printing.doctype.us_check_print_template.check_layout import (
+	CheckLayout,
 	make_print_format_html,
+)
+from us_check_printing.us_check_printing.doctype.us_check_print_template.us_check_print_template import (
+	get_preview_html,
 )
 
 
 class TestCheckLayout(IntegrationTestCase):
-	def test_defaults_print_as_before(self):
+	def test_print_format_collects_the_values_then_prints_them(self):
 		html = make_print_format_html(make_template())
 
-		self.assertIn("frappe.utils.money_in_words(doc.base_paid_amount", html)
-		self.assertIn('doc.get_formatted("base_paid_amount")', html)
-		self.assertIn("frappe.utils.formatdate(doc.reference_date)", html)
-		self.assertIn("left:0cm; top:0cm;", html)
+		options = json.dumps(get_value_options(make_template()))
+		self.assertIn(f"{{% set check = us_check_values(doc, {options}) %}}", html)
+		for value in ("check.date", "check.check_number", "check.payee", "check.amount_in_words"):
+			self.assertIn("{{ " + value + " }}", html)
+		self.assertIn("left:0.0cm; top:0.0cm;", html)
 		self.assertEqual(html.count("<thead>"), 2)
-		self.assertIn('row.get_formatted("allocated_amount", doc) }}</td>\n\t\t\t\t<td', html)
-		for part in ("us_check_payee_address", "us_check_memo", "<img", "font-family"):
+		for part in ("check.payee_address", "check.memo", "<img", "font-family"):
 			self.assertNotIn(part, html)
+
+	def test_stub_columns_match_a_us_remittance_stub(self):
+		html = make_print_format_html(make_template())
+
+		headers = ["Date", "Doc Type", "Reference", "Supplied By", "Original Amt.", "Balance Due", "Payment"]
+		positions = [html.index(f">{header}</th>") for header in headers]
+		self.assertEqual(positions, sorted(positions))
+		self.assertIn("{{ check.bank_line }}", html)
+		self.assertIn("{{ check.check_amount }}", html)
+
+	def test_check_number_prints_on_the_last_stub_only(self):
+		html = make_print_format_html(make_template(stub_footer_from_top=7.7))
+
+		self.assertEqual(html.count("Check Number:"), 1)
+		self.assertGreater(html.index("Check Number:"), html.rindex("<thead>"))
+		self.assertIn("top:7.7cm; left:0; right:0;", html)
+		self.assertEqual(make_print_format_html(make_template(stubs="Above")).count("Check Number:"), 1)
+		self.assertNotIn("<thead>", make_print_format_html(make_template(stubs="None")))
 
 	def test_inches_and_offsets(self):
 		html = make_print_format_html(
@@ -38,52 +64,149 @@ class TestCheckLayout(IntegrationTestCase):
 		self.assertIn("width:8.5in;", html)
 		self.assertNotIn("8.5cm", html)
 
-	def test_text_settings(self):
-		html = make_print_format_html(
-			make_template(font_family="Courier New", font_size=11, date_format="MM/DD/YYYY")
-		)
+	def test_font_applies_to_the_check_and_the_stubs(self):
+		html = make_print_format_html(make_template(font_family="Courier New", font_size=11))
 
-		self.assertIn("font-family:'Courier New', monospace; font-size:11pt;", html)
-		self.assertIn('frappe.utils.formatdate(doc.reference_date, "mm/dd/yyyy")', html)
+		style = "font-family:'Courier New', monospace; font-size:11pt;"
+		self.assertIn(style, html)
+		self.assertLess(html.index(style), html.index("<thead>"))
 
-	def test_amount_settings(self):
-		html = make_print_format_html(
-			make_template(
-				amount_in_words_format="Dollars and xx/100", protect_amount=1, show_currency_symbol=0
-			)
-		)
-
-		self.assertIn("us_check_amount_in_words(doc.base_paid_amount", html)
-		self.assertIn("us_check_amount_in_figures(doc, False, True)", html)
-		self.assertIn("*" * 200, html)
+	def test_protected_words_take_asterisks(self):
+		self.assertIn("*" * 200, make_print_format_html(make_template(protect_amount=1)))
 
 	def test_optional_parts(self):
 		html = make_print_format_html(
+			make_template(print_payee_address=1, print_memo=1, signature="/private/files/sig.png")
+		)
+
+		self.assertIn("{{ check.payee_address }}", html)
+		self.assertIn("{{ check.memo }}", html)
+		self.assertIn('<img src="/private/files/sig.png"', html)
+
+	def test_options_take_only_known_values(self):
+		options = get_value_options(
 			make_template(
-				print_payee_address=1, print_memo=1, memo_source="Remarks", signature="/private/files/sig.png"
+				amount_in_words_format="{{ evil }}",
+				stub_reference="x",
+				memo_source="Remarks",
+				date_format="MM/DD/YYYY",
 			)
 		)
 
-		self.assertIn("us_check_payee_address(doc)", html)
-		self.assertIn('us_check_memo(doc, "Remarks")', html)
-		self.assertIn('<img src="/private/files/sig.png"', html)
-
-	def test_stub_settings(self):
-		html = make_print_format_html(
-			make_template(stubs="Below", stub_reference="Supplier Invoice No", stub_shows_invoice_total=1)
-		)
-
-		self.assertEqual(html.count("<thead>"), 1)
-		self.assertLess(html.index("{{ frappe.utils.money_in_words"), html.index("<thead>"))
-		self.assertIn("(row.bill_no or row.reference_name", html)
-		self.assertIn('row.get_formatted("total_amount", doc)', html)
-
-		self.assertNotIn("<thead>", make_print_format_html(make_template(stubs="None")))
+		self.assertEqual(options["words"], "System Format")
+		self.assertEqual(options["reference"], "Document Name")
+		self.assertEqual(options["memo"], "Remarks")
+		self.assertEqual(options["date_format"], "mm/dd/yyyy")
 
 	def test_signature_must_be_private(self):
 		for url in ("/files/sig.png", '/private/files/a".png', "/private/files/{{x}}.png"):
 			template = make_template(bank_name="_Test Bank For Check Signature", signature=url)
 			self.assertRaises(frappe.ValidationError, template.insert)
+
+	def test_preview_prints_sample_values_with_the_unsaved_settings(self):
+		template = make_template(amount_in_words_format="Capitals and xx/100", signature="/files/x.png")
+
+		html = get_preview_html(json.dumps(template.as_dict(), default=str))
+
+		self.assertIn("TWO THOUSAND SEVENTY NINE AND 69/100", html)
+		self.assertIn("INV89972", html)
+		self.assertNotIn("<img", html)
+
+	def test_preview_puts_no_form_text_into_the_jinja(self):
+		template = make_template(cheque_width="{{ 7 * 7 }}", memo_width="{{ 6 * 6 }}", print_memo=1)
+		template.font_size = "{{ 5 * 5 }}"
+
+		html = get_preview_html(json.dumps(template.as_dict(), default=str))
+
+		self.assertIn("width:0.0cm;", html)
+		for result in ("49", "36", "25pt"):
+			self.assertNotIn(result, html)
+
+
+class TestCheckValues(IntegrationTestCase):
+	def test_payment_entry_values(self):
+		supplier = make_supplier()
+		payment = frappe.new_doc("Payment Entry")
+		payment.update(
+			{
+				"company": None,
+				"party_type": "Supplier",
+				"party": supplier,
+				"party_name": "<b>Cascade & Co</b>",
+				"reference_no": "8563",
+				"reference_date": "2025-09-17",
+				"base_paid_amount": 2079.69,
+				"remarks": "Paid <in full>",
+			}
+		)
+		payment.append(
+			"references",
+			{
+				"reference_doctype": "Purchase Invoice",
+				"reference_name": "_Test PINV None",
+				"bill_no": "INV<89972>",
+				"total_amount": 2079.69,
+				"outstanding_amount": 2079.69,
+				"allocated_amount": 2079.69,
+			},
+		)
+		options = get_value_options(
+			make_template(
+				amount_in_words_format="Capitals and xx/100",
+				date_format="MM/DD/YYYY",
+				stub_reference="Supplier Invoice No",
+				show_currency_symbol=0,
+				protect_amount=1,
+				memo_source="Remarks",
+			)
+		)
+
+		check = CheckValues(options).from_payment_entry(payment)
+
+		self.assertEqual(check.date, "09/17/2025")
+		self.assertEqual(check.check_number, "8563")
+		self.assertEqual(check.payee, "&lt;b&gt;Cascade &amp; Co&lt;/b&gt;")
+		self.assertEqual(check.amount_in_words, "TWO THOUSAND SEVENTY NINE AND 69/100")
+		self.assertEqual(check.amount_in_figures, "******2,079.69")
+		self.assertEqual(check.memo, "Paid &lt;in full&gt;")
+		self.assertIn("4120 Harbor Way<br>Tacoma, WA 98421", check.payee_address)
+		row = check.references[0]
+		self.assertEqual((row["doc_type"], row["reference"]), ("Bill", "INV&lt;89972&gt;"))
+		self.assertEqual(row["supplied_by"], supplier)
+		self.assertEqual((row["original_amount"], row["balance_due"]), ("2,079.69", "2,079.69"))
+
+	def test_manual_check_values(self):
+		check = frappe.get_doc(
+			{
+				"doctype": "US Manual Check",
+				"check_date": "2025-09-17",
+				"check_number": "8563",
+				"payee": "JVR Industries",
+				"payee_address": "100 W. Drullard Ave.\nLancaster, NY 14086",
+				"amount": 2079.69,
+				"bank_line": "1000 Arvest Business Checking (8338)",
+				"references": [{"doc_type": "Bill", "reference": "INV89972", "payment": 2079.69}],
+			}
+		)
+
+		values = CheckValues(get_value_options(make_template())).from_manual_check(check)
+
+		self.assertEqual(
+			values.payee_address, "JVR Industries<br>100 W. Drullard Ave.<br>Lancaster, NY 14086"
+		)
+		self.assertEqual(values.bank_line, "1000 Arvest Business Checking (8338)")
+		self.assertEqual(values.check_amount, "2,079.69")
+		self.assertEqual(values.references[0]["balance_due"], "")
+
+	def test_template_renders_the_values(self):
+		template = make_template(stubs="Below")
+		values = CheckValues(get_value_options(template)).make_sample()
+
+		html = frappe.render_template(CheckLayout(template).make_body(), {"check": values})
+
+		self.assertIn("Harbor Supply Co.", html)
+		self.assertIn("Check Number:", html)
+		self.assertNotIn("{{", html)
 
 
 class TestPrintHelpers(IntegrationTestCase):
@@ -98,53 +221,41 @@ class TestPrintHelpers(IntegrationTestCase):
 		for amount, words in cases.items():
 			self.assertEqual(us_check_amount_in_words(amount), words)
 
+	def test_amount_in_capitals(self):
+		self.assertEqual(amount_in_capitals(2079.69), "TWO THOUSAND SEVENTY NINE AND 69/100")
+		self.assertEqual(amount_in_capitals(21.5), "TWENTY ONE AND 50/100")
+
 	def test_amount_in_figures(self):
-		payment = frappe.new_doc("Payment Entry")
-		payment.update({"company": None, "base_paid_amount": 1237.05})
+		self.assertEqual(amount_in_figures(1237.05), "1,237.05")
+		self.assertEqual(amount_in_figures(1237.05, "$"), "$ 1,237.05")
+		self.assertEqual(amount_in_figures(1237.05, "", True), "******1,237.05")
+		self.assertEqual(amount_in_figures(2079.69, "$", True), "$*****2,079.69")
 
-		self.assertEqual(us_check_amount_in_figures(payment, False, False), "1,237.05")
-		protected = us_check_amount_in_figures(payment, False, True)
-		self.assertEqual(protected, "******1,237.05")
-
-	def test_payee_address(self):
+	def test_payee_address_lines(self):
 		supplier = make_supplier()
-		payment = frappe.new_doc("Payment Entry")
+
 		# Without a company the country prints, as for a payee abroad.
-		payment.update(
-			{
-				"company": None,
-				"party_type": "Supplier",
-				"party": supplier,
-				"party_name": "<b>Cascade & Co</b>",
-			}
-		)
-
 		self.assertEqual(
-			us_check_payee_address(payment),
-			"&lt;b&gt;Cascade &amp; Co&lt;/b&gt;<br>4120 Harbor Way<br>Tacoma, WA 98421<br>United States",
+			get_payee_address_lines("Supplier", supplier, None),
+			["4120 Harbor Way", "Tacoma, WA 98421", "United States"],
 		)
+		self.assertEqual(get_payee_address_lines("Supplier", None, None), [])
 
-	def test_memo(self):
-		payment = frappe.new_doc("Payment Entry")
-		payment.remarks = "Paid <in full>"
-		for bill_no in ("INV-1", "INV-1", "<i>INV-2</i>", None):
-			payment.append("references", {"reference_doctype": "Purchase Invoice", "bill_no": bill_no})
+	def test_bank_line(self):
+		account = frappe.get_all("Account", filters={"is_group": 0}, pluck="name", limit=1)[0]
+		frappe.db.set_value("Account", account, "account_number", "1000")
+		name = frappe.get_cached_value("Account", account, "account_name")
 
-		self.assertEqual(
-			us_check_memo(payment, "Supplier Invoice Numbers"), "INV-1, &lt;i&gt;INV-2&lt;/i&gt;"
-		)
-		self.assertEqual(us_check_memo(payment, "Remarks"), "Paid &lt;in full&gt;")
+		self.assertEqual(get_bank_line(account, None), f"1000 {name}")
+		self.assertEqual(get_bank_line(None, None), "")
 
+	def test_reference_dates_skip_what_they_cannot_date(self):
+		references = [
+			frappe._dict(reference_doctype="Purchase Order", reference_name="_Test PO None"),
+			frappe._dict(reference_doctype="ToDo", reference_name="_Test ToDo None"),
+		]
 
-class TestReferenceDates(IntegrationTestCase):
-	def test_reads_orders_and_skips_what_it_cannot_date(self):
-		payment = frappe.new_doc("Payment Entry")
-		payment.append(
-			"references", {"reference_doctype": "Purchase Order", "reference_name": "_Test PO None"}
-		)
-		payment.append("references", {"reference_doctype": "ToDo", "reference_name": "_Test ToDo None"})
-
-		self.assertEqual(us_check_reference_dates(payment), {})
+		self.assertEqual(get_reference_dates(references), {})
 
 
 def make_template(bank_name="_Test Bank For Check Layout", **values):
@@ -167,7 +278,12 @@ def make_supplier() -> str:
 					"template": "{{ address_line1 }}<br>{{ city }}",
 				}
 			).insert()
-	supplier = frappe.get_doc({"doctype": "Supplier", "supplier_name": "_Test Check Payee"}).insert()
+	# Other apps can name suppliers by a field of their own and make more fields mandatory. The
+	# test needs none of them, and it rolls the naming back.
+	frappe.db.set_default("supp_master_name", "Supplier Name")
+	supplier = frappe.get_doc({"doctype": "Supplier", "supplier_name": "_Test Check Payee"}).insert(
+		ignore_mandatory=True
+	)
 	frappe.get_doc(
 		{
 			"doctype": "Address",
