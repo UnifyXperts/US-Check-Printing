@@ -64,6 +64,12 @@ class TestCheckLayout(IntegrationTestCase):
 		self.assertIn("width:8.5in;", html)
 		self.assertNotIn("8.5cm", html)
 
+	def test_fields_near_the_right_edge_keep_the_page_width(self):
+		html = make_print_format_html(make_template(cheque_width=21.59, check_ref_dist_from_left_edge=18.85))
+
+		self.assertIn("left:18.85cm;", html)
+		self.assertNotIn("min-width", html)
+
 	def test_font_applies_to_the_check_and_the_stubs(self):
 		html = make_print_format_html(make_template(font_family="Courier New", font_size=11))
 
