@@ -269,6 +269,10 @@ def make_template(bank_name="_Test Bank For Check Layout", **values):
 def make_company() -> str:
 	"""Return a US test company with its chart of accounts. A fresh test site has no company."""
 	name = "_Test Check Company"
+	# A company makes a transit warehouse. Its type comes from the setup wizard, which a test
+	# site skips.
+	if not frappe.db.exists("Warehouse Type", "Transit"):
+		frappe.get_doc({"doctype": "Warehouse Type", "name": "Transit"}).insert()
 	if not frappe.db.exists("Company", name):
 		frappe.get_doc(
 			{
