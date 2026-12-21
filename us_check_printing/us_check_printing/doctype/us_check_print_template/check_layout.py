@@ -74,17 +74,19 @@ STUB = """<div style="position:absolute; top:{top}{unit}; left:0.3in; right:0.65
 STUB_CHECK_NUMBER = """
 		<span style="width:2.4in;">Check Number:</span><span style="width:1in; text-align:right;">{{ check.check_number }}</span>"""
 
+# No field sets a min-width. A field that runs past the paper edge makes the page wider than the
+# paper, and the browser then shrinks the whole print to fit, which moves every field off the check.
 CHECK = """<div style="position: relative; top:{starting_position_from_top_edge}{unit};">
 	<div style="width:{cheque_width}{unit};height:{cheque_height}{unit};">
 		<span style="top:{date_dist_from_top_edge}{unit}; left:{date_dist_from_left_edge}{unit}; position: absolute;">
 			{{{{ check.date }}}}
 		</span>
 		<span style="top:{check_ref_dist_from_top_edge}{unit}; left:{check_ref_dist_from_left_edge}{unit};
-			position: absolute; min-width: 6cm;">
+			position: absolute; white-space: nowrap;">
 			{{{{ check.check_number }}}}
 		</span>
 		<span style="top:{payer_name_from_top_edge}{unit}; left:{payer_name_from_left_edge}{unit};
-			position: absolute; min-width: 6cm;">
+			position: absolute; white-space: nowrap;">
 			{{{{ check.payee }}}}
 		</span>
 		<span style="top:{amt_in_words_from_top_edge}{unit}; left:{amt_in_words_from_left_edge}{unit};
@@ -93,7 +95,7 @@ CHECK = """<div style="position: relative; top:{starting_position_from_top_edge}
 			{amount_in_words}
 		</span>
 		<span style="top:{amt_in_figures_from_top_edge}{unit}; left:{amt_in_figures_from_left_edge}{unit};
-			position: absolute; min-width: 4cm;">
+			position: absolute; white-space: nowrap;">
 			{{{{ check.amount_in_figures }}}}
 		</span>{extras}
 	</div>
