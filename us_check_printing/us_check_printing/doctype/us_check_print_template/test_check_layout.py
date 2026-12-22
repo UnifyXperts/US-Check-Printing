@@ -16,6 +16,7 @@ from us_check_printing.print_helpers import (
 	us_check_amount_in_words,
 )
 from us_check_printing.us_check_printing.doctype.us_check_print_template.check_layout import (
+	PAGE_STYLE,
 	CheckLayout,
 	make_print_format_html,
 )
@@ -36,6 +37,13 @@ class TestCheckLayout(IntegrationTestCase):
 		self.assertEqual(html.count("<thead>"), 2)
 		for part in ("check.payee_address", "check.memo", "<img", "font-family"):
 			self.assertNotIn(part, html)
+
+	def test_page_margins_are_removed_only_on_paper(self):
+		screen_style, print_style = PAGE_STYLE.split("@media print {")
+
+		self.assertNotIn("margin: 0 !important", screen_style)
+		self.assertIn("padding: 0 !important", screen_style)
+		self.assertIn("margin: 0 !important", print_style)
 
 	def test_stub_columns_match_a_us_remittance_stub(self):
 		html = make_print_format_html(make_template())
