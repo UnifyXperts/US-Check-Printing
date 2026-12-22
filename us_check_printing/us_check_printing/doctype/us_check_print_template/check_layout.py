@@ -14,6 +14,7 @@ from frappe.utils import cint, flt
 
 from us_check_printing.check_values import get_value_options
 
+# The margins go only on paper. On screen, Frappe centers the page of the print preview with them.
 PAGE_STYLE = """<style>
 @page {
     size: auto;
@@ -21,8 +22,13 @@ PAGE_STYLE = """<style>
 }
 
 html, body, .print-format, .page-break {
-    margin: 0 !important;
     padding: 0 !important;
+}
+
+@media print {
+    html, body, .print-format, .page-break {
+        margin: 0 !important;
+    }
 }
 </style>
 """
